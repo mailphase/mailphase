@@ -1,10 +1,26 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
-    "noEmit": true
+    "noEmit": true,
+
+    // ── The two settings that keep this package runnable everywhere ────────────────────────────
+    //
+    // Product Doctrine §3.4 freezes `@mailphase/message` as additionally supported on Deno, Bun,
+    // Cloudflare Workers and browsers, with **no `node:` imports**. Both of these are load-bearing:
+    //
+    // `types: []` stops TypeScript from auto-including every `@types/*` package it can find. Without
+    // it, an ambient `@types/node` anywhere in the workspace would silently make `Buffer`,
+    // `process` and `NodeJS.*` compile here — and the leak would only be discovered by a user on a
+    // runtime that has none of them.
+    //
+    // `lib: ES2022 + WebWorker` provides the Web Platform types the contracts use — `ReadableStream`,
+    // `AbortSignal`, `Uint8Array`, `CryptoKey` — while deliberately *not* providing `document` or
+    // `window`. DOM would also supply them, but it would additionally make browser-only globals
+    // compile in a package that must run in a Worker.
+    "types": [],
+    "lib": ["ES2022", "WebWorker"]
   },
-  "include": [
-    "src/**/*.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }
