@@ -1,0 +1,44 @@
+Date: Thu, 01 Jan 2026 00:00:00 +0000
+From: sender@example.com
+To: recipient@example.com
+Message-ID: <mp-000001@example.com>
+Subject: Test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="--mp-b0"
+Content-Transfer-Encoding: 7bit
+
+----mp-b0
+Content-Type: multipart/alternative; boundary="--mp-b1"
+Content-Transfer-Encoding: 7bit
+
+----mp-b1
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+Traversal order fixture.
+----mp-b1
+Content-Type: multipart/related; boundary="--mp-b2"; type="text/html"
+Content-Transfer-Encoding: 7bit
+
+----mp-b2
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<p><img src="cid:logo@example.com"></p>
+----mp-b2
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: inline
+Content-ID: <logo@example.com>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgA
+AAAASUVORK5CYII=
+----mp-b2--
+----mp-b1--
+----mp-b0
+Content-Type: application/pdf; name="report.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="report.pdf"
+
+bWFpbHBoYXNlLWNvbmZvcm1hbmNlLWZpeHR1cmUK
+----mp-b0--

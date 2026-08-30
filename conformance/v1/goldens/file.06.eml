@@ -1,0 +1,22 @@
+Date: Thu, 01 Jan 2026 00:00:00 +0000
+From: sender@example.com
+To: recipient@example.com
+Message-ID: <mp-000001@example.com>
+Subject: Test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="--mp-b0"
+Content-Transfer-Encoding: 7bit
+
+----mp-b0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+See attached.
+----mp-b0
+Content-Type: application/pdf; name="report2026Q1.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="report2026Q1.pdf";
+ filename*=UTF-8''re%22port%2F2026%3AQ1%07.pdf
+
+bWFpbHBoYXNlLWNvbmZvcm1hbmNlLWZpeHR1cmUK
+----mp-b0--

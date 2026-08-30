@@ -1,0 +1,2 @@
+Relaxed body canonicalization removes trailing space.
+It also collapses runs of internal whitespace.

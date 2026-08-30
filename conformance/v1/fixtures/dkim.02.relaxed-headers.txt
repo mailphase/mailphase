@@ -1,0 +1,11 @@
+from:sender@example.com
+sender:agent@example.com
+reply-to:replies@example.com
+to:recipient@example.com
+cc:cc@example.com
+subject:Relaxed canonicalization vector for the Mailphase conformance corpus v1
+date:Thu, 01 Jan 2026 00:00:00 +0000
+message-id:<mp-000001@example.com>
+mime-version:1.0
+content-type:text/plain; charset=UTF-8
+content-transfer-encoding:7bit

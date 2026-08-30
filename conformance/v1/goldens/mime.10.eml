@@ -1,0 +1,57 @@
+Date: Thu, 01 Jan 2026 00:00:00 +0000
+From: sender@example.com
+To: recipient@example.com
+Message-ID: <mp-000001@example.com>
+Subject: Test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="--mp-b0"
+Content-Transfer-Encoding: 7bit
+
+----mp-b0
+Content-Type: multipart/alternative; boundary="--mp-b1"
+Content-Transfer-Encoding: 7bit
+
+----mp-b1
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+Hello.
+----mp-b1
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<p>Hello.</p>
+----mp-b1
+Content-Type: text/calendar; method=REQUEST; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mailphase//Conformance v1//EN
+METHOD:REQUEST
+BEGIN:VEVENT
+UID:mp-event-1@example.com
+DTSTAMP:20260101T000000Z
+DTSTART:20260102T090000Z
+DTEND:20260102T100000Z
+SUMMARY:Review
+END:VEVENT
+END:VCALENDAR
+----mp-b1--
+----mp-b0
+Content-Type: application/ics; name="invite.ics"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invite.ics"
+
+QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01haWxwaGFzZS8vQ29uZm9y
+bWFuY2UgdjEvL0VODQpNRVRIT0Q6UkVRVUVTVA0KQkVHSU46VkVWRU5UDQpVSUQ6bXAtZXZlbnQt
+MUBleGFtcGxlLmNvbQ0KRFRTVEFNUDoyMDI2MDEwMVQwMDAwMDBaDQpEVFNUQVJUOjIwMjYwMTAy
+VDA5MDAwMFoNCkRURU5EOjIwMjYwMTAyVDEwMDAwMFoNClNVTU1BUlk6UmV2aWV3DQpFTkQ6VkVW
+RU5UDQpFTkQ6VkNBTEVOREFSDQo=
+----mp-b0
+Content-Type: application/pdf; name="report.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="report.pdf"
+
+bWFpbHBoYXNlLWNvbmZvcm1hbmNlLWZpeHR1cmUK
+----mp-b0--
