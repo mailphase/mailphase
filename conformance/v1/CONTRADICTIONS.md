@@ -11,7 +11,7 @@ avoid depending on it where that was possible, and what must happen before the q
 closed.
 
 Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
-that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other eight
+that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other ten
 stand exactly as first written.
 
 Cases that depend on an entry name it in their `unresolved` field, which
@@ -24,6 +24,8 @@ is what a future reader needs.
 | `CONTRADICTION-001` | Doctrine contradicts doctrine | **RESOLVED 2026-08-30** — see below | `uni.06`, `cte.06`, `eai.02`, `eai.03` |
 | `CONTRADICTION-002` | Doctrine contradicts doctrine | the ASCII-fallback derivation | none (avoided by fixture choice) |
 | `CONTRADICTION-003` | Doctrine contradicts doctrine | `compose()` and the Message-ID lifecycle | `mid.*` and every composed message with no explicit `messageId` |
+| `CONTRADICTION-004` | Doctrine contradicts doctrine | context-dependent warning ownership | warning analysis requiring serialization context or bytes |
+| `AUTHORITY-GAP-001` | Frozen authority omits required data | the §8.6 media-type inference table | attachments without explicit `mediaType` |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
 | `CORPUS-AMBIGUITY-004` | Doctrine under-specifies | a parameter expectation | `file.05` |
@@ -201,6 +203,55 @@ entry, or golden is changed.
 and injection point for Message-ID generation is frozen. Only then may `compose()` be implemented.
 The implementation decision record is
 `docs/implementation-decisions/0002-message-id-lifecycle-blocker.md`.
+
+---
+
+## CONTRADICTION-004 — `compose()` cannot compute every frozen warning without serialization context
+
+**Status: OPEN. Blocks context-dependent warning computation.**
+
+§5.3 says normalization performed by `compose()` is exhaustive and that **warnings are computed**
+there. §5.4 likewise says `compose()` returns `message.warnings`. But three warnings in §5.4 require
+information that a context-free `compose(input)` does not have:
+
+1. `nonAsciiFilenameCompat` depends on
+   `SerializationContext.filenameEncoding === "strict"` (§5.4, §8.4, §9.1).
+2. `largeMessage` depends on the final serialized size (§5.4, §8.7), which does not exist before
+   source consumption, transfer encoding, MIME derivation and byte serialization.
+3. `dateFarFromNow` compares the supplied date with `now()`, which §9.1 places on
+   `SerializationContext`; the frozen `compose(input)` signature accepts no context.
+
+Moving those warnings silently to `serialize()`, adding a context to `compose()`, guessing a
+filename profile, estimating bytes, or reading ambient time would select between frozen clauses.
+Milestone 3B therefore implements only warnings whose complete inputs are already available. It
+does not implement these three, does not alter `Warning`, and does not claim a complete warning
+lifecycle.
+
+Product stewardship must assign context-dependent warnings to a lifecycle phase and reconcile
+§5.3, §5.4, §8.7, §9.1 and the public signatures. The implementation record is
+`docs/implementation-decisions/0004-warning-lifecycle-blocker.md`.
+
+---
+
+## AUTHORITY-GAP-001 — the frozen media-type inference table is absent
+
+**Status: OPEN. Blocks attachment media-type inference.**
+
+§5.3 requires `compose()` to infer missing attachment media types through §8.6. Section 8.6 freezes
+a dependency-free, embedded, approximately 120-entry extension table, says it is seeded from IANA
+at v1, and says the package reference documents it in full. No such table appears in the Product
+Doctrine, conformance cases, catalog, goldens, implementation decisions, deep research or dossiers
+supplied to this repository.
+
+Reconstructing it from memory, the host OS, `mime-db`, another package, current IANA data or a live
+registry would make external mutable data—not the frozen product authority—the v1 API. Milestone
+3B therefore validates and preserves an explicitly supplied `mediaType`, but does not infer a
+missing one and does not claim §8.6 complete. Unknown syntactically valid explicit types remain
+valid; there is no content sniffing.
+
+Product stewardship must supply the complete, versioned v1 extension table before inference can
+be implemented. The implementation record is
+`docs/implementation-decisions/0005-media-type-table-authority-gap.md`.
 
 ---
 
