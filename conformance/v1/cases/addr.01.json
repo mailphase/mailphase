@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "addr.01",
+  "category": "addr",
+  "description": "comma inside a display name",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "raw": "\"Doe, Jane\" <jane@example.com>"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/addr.01.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.2 accepted input forms",
+    "§6.2 parsing and construction share one grammar"
+  ],
+  "notes": "The five-language bug. Parsed through the narrow string reader rather than constructed, so this case and uni.02 together assert that reading and writing agree."
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "dkim.04",
+  "category": "dkim",
+  "description": "signed bytes unchanged by transport submission",
+  "operation": "invariant",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [],
+    "invariants": [
+      {
+        "name": "submissionBytesIdenticalToPreparedBytes",
+        "description": "The bytes a transport receives are byte-identical to the bytes carried by the PreparedSubmission it was given, including after signing. No transport may re-serialize or mutate them."
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§10.1 enforcement is structural",
+    "§13.3 transports consume PreparedSubmission",
+    "§13.4 rule 2"
+  ],
+  "notes": "Stated as an invariant rather than a golden: no DKIM key material belongs in a language-neutral corpus, and the property under test is byte preservation, not a particular signature."
+}

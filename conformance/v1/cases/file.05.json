@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "file.05",
+  "category": "file",
+  "description": "300-character filename",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "See attached.",
+    "attachments": [
+      {
+        "source": {
+          "text": "Truncation fixture."
+        },
+        "filename": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.txt"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/file.05.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§8.4 ASCII-fallback derivation steps 4 and 6",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "The base name is truncated to 64 characters and the extension preserved, so the fallback is 64 a's plus '.txt'. filename* carries the untruncated original, because §8.4 places truncation inside the ASCII-fallback derivation only; see CORPUS-AMBIGUITY-004. The filename* parameter has no interior fold point, so its line legitimately exceeds the 78 soft limit while staying far below 998.",
+  "unresolved": [
+    "CORPUS-AMBIGUITY-004"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "file.06",
+  "category": "file",
+  "description": "filename containing quote, slash, colon and control characters",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "See attached.",
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/document.bin"
+        },
+        "filename": "re\"port/2026:Q1\u0007.pdf"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/file.06.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§8.4 ASCII-fallback derivation step 2 (MS-OXCMAIL invalid set)",
+    "MS-OXCMAIL File Name",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "The MS-OXCMAIL invalid set (U+0000-U+001F, '\"', '/', ':', '<', '>', '|', '\\\\', U+007F) is removed from the ASCII fallback; filename* carries the original, percent-encoded. The control character is U+0007, deliberately not CR or LF: those are the injection class covered by inj.04."
+}

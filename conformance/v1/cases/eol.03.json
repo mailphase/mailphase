@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "eol.03",
+  "category": "eol",
+  "description": "body not ending in a newline",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "no trailing newline"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/eol.03.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§9.1 line ending is always CRLF",
+    "conformance/v1/DERIVATION.md rule B3"
+  ],
+  "notes": "The emitted body always ends with exactly one CRLF, whether or not the caller's content did. The doctrine fixes CRLF but not the terminal rule; the corpus fixes it explicitly and stably, which is what this frozen case exists to pin down."
+}

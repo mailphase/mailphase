@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "cte.04",
+  "category": "cte",
+  "description": "binary attachment",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "See attached.",
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/octets-256.bin"
+        },
+        "filename": "octets-256.bin"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/cte.04.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§9.3 binary parts use base64 at 76 columns",
+    "§8.6 unknown extension ⇒ application/octet-stream"
+  ],
+  "notes": "Every octet value 0x00-0xFF exactly once, so the encoding cannot accidentally pass on a narrower alphabet."
+}

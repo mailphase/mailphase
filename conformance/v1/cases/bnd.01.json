@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bnd.01",
+  "category": "bnd",
+  "description": "deterministic boundaries in traversal order",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Traversal order fixture.",
+    "html": "<p><img src=\"cid:logo@example.com\"></p>",
+    "inline": [
+      {
+        "source": {
+          "fixture": "fixtures/logo.png"
+        },
+        "cid": "logo@example.com",
+        "mediaType": "image/png"
+      }
+    ],
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/document.bin"
+        },
+        "filename": "report.pdf"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/bnd.01.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§9.1 newBoundary(path)",
+    "§22.1 deterministicContext",
+    "§9.2 determinism claim"
+  ],
+  "notes": "Three multipart levels, so the boundaries --mp-b0, --mp-b1 and --mp-b2 are assigned in pre-order traversal. The boundary value literally begins with '--' because §9.1 and §22.1 give the value newBoundary returns, exactly as §9.1 and §22.1 give the bare Message-ID token; see DERIVATION.md rule C1."
+}

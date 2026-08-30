@@ -1,0 +1,46 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "uni.06",
+  "category": "uni",
+  "description": "non-ASCII local-part",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "jörg@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/uni.06.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [
+      "SMTPUTF8"
+    ]
+  },
+  "doctrineReferences": [
+    "§6.2 internationalization",
+    "§9.4",
+    "§20.2",
+    "RFC 6530 §6, RFC 6531 §3.2"
+  ],
+  "notes": "No downgrade, no transliteration, no punycoding of the local-part. See CONTRADICTION-001 for the capability token spelling.",
+  "unresolved": [
+    "CONTRADICTION-001"
+  ]
+}

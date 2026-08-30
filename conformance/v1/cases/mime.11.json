@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "mime.11",
+  "category": "mime",
+  "description": "attachments only",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/document.bin"
+        },
+        "filename": "report.pdf"
+      },
+      {
+        "source": {
+          "text": "Second attachment."
+        },
+        "filename": "notes.txt"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/mime.11.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§7.2 row 11",
+    "§7.2 empty-level collapse",
+    "§8.6 media-type inference",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Row 11 with two attachments, so the mixed level survives. The frozen catalog contains no case for a single attachment, where §7.2's empty-level collapse would replace the mixed level with the attachment itself; that gap is recorded as CORPUS-GAP-001 and is NOT resolved here, because adding a case would change the frozen 70."
+}

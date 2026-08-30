@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "dkim.01",
+  "category": "dkim",
+  "description": "byte-identical output across two runs with an identical context",
+  "operation": "invariant",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "html": "<p><img src=\"cid:logo@example.com\"></p>",
+    "inline": [
+      {
+        "source": {
+          "fixture": "fixtures/logo.png"
+        },
+        "cid": "logo@example.com",
+        "mediaType": "image/png"
+      }
+    ],
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/document.bin"
+        },
+        "filename": "report.pdf"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [],
+    "invariants": [
+      {
+        "name": "serializationByteIdenticalAcrossRuns",
+        "description": "Two independent runs of compose() then serialize() over the same input and an equal deterministic context produce byte-identical output."
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§9.2 the determinism claim",
+    "§9.6 output stability policy",
+    "§10.1 signing order"
+  ],
+  "notes": "The claim §9.2 states exactly, exercised over a tree with attachments and inline resources so that boundaries, base64 and the Message-ID are all covered."
+}

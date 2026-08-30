@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "uni.04",
+  "category": "uni",
+  "description": "subject requiring folding at 78",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Quarterly platform reliability review and the outstanding remediation items for the January board pack",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/uni.04.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.6 folding, soft limit 78 and hard limit 998",
+    "RFC 5322 §2.1.1",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Folds only at legal FWS. The first line is exactly 78 octets."
+}

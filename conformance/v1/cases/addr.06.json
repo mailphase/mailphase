@@ -1,0 +1,33 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "addr.06",
+  "category": "addr",
+  "description": "address beginning with '-'",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "raw": "-user@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_INVALID_ADDRESS"
+  },
+  "doctrineReferences": [
+    "§6.2 rejection table (leading '-')"
+  ],
+  "notes": "The sendmail argument-injection class, rediscovered six times in ten years."
+}

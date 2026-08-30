@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "uni.03",
+  "category": "uni",
+  "description": "CJK subject spanning the 75-char encoded-word boundary",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "零一二三四五六七八九零一二三四五六七八九",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/uni.03.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.6 encoded-words chunked to <=75 on character boundaries",
+    "RFC 2047 §2",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Twenty three-octet characters. Each encoded-word holds at most 15 of them (45 octets -> 60 base64 characters -> a 72-character word), so the subject spans two words and no multi-octet character is split. The first line is 81 octets: the only earlier fold point is immediately after the field name's colon, which the corpus's folding rule forbids (conformance/v1/DERIVATION.md, rule F4)."
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "cid.04",
+  "category": "cid",
+  "description": "html references a cid with no matching resource",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "html": "<p><img src=\"cid:missing@example.com\"></p>"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/cid.04.eml",
+    "warnings": {
+      "required": [
+        "htmlWithoutText",
+        "referenceWithoutInline"
+      ],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§5.4 referenceWithoutInline",
+    "§7.2 row 2",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "With no inline resources the tree is row 2, a bare text/html part."
+}

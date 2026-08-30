@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "dkim.02",
+  "category": "dkim",
+  "description": "relaxed/relaxed canonicalization vector",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "sender": {
+      "address": "agent@example.com"
+    },
+    "replyTo": [
+      {
+        "address": "replies@example.com"
+      }
+    ],
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "cc": [
+      {
+        "address": "cc@example.com"
+      }
+    ],
+    "subject": "Relaxed canonicalization vector for the Mailphase conformance corpus v1",
+    "text": "Relaxed body canonicalization  removes trailing space.   \nIt also collapses runs   of internal whitespace.\n"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/dkim.02.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [],
+    "invariants": [
+      {
+        "name": "dkimRelaxedHeaderCanonicalization",
+        "description": "The relaxed canonicalization (RFC 6376 §3.4.2) of the default h= header set, in h= order, equals the referenced fixture byte for byte. The DKIM-Signature field itself is excluded: no signature is produced here.",
+        "expectedFixture": "fixtures/dkim.02.relaxed-headers.txt"
+      },
+      {
+        "name": "dkimRelaxedBodyCanonicalization",
+        "description": "The relaxed body canonicalization (RFC 6376 §3.4.4) of the emitted body equals the referenced fixture byte for byte.",
+        "expectedFixture": "fixtures/dkim.02.relaxed-body.txt"
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§10.2 relaxed/relaxed only",
+    "§10.3 default h= list",
+    "RFC 6376 §3.4.2",
+    "RFC 6376 §3.4.4",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "The subject folds, so header unfolding matters; the body carries interior whitespace runs and trailing whitespace, so both body rules matter. Every header of the §10.3 base list is present in the message, so the vector does not depend on whether h= names absent headers."
+}

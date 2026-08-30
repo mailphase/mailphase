@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bcc.04",
+  "category": "bcc",
+  "description": "archival projection",
+  "operation": "toEml.archival",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "cc": [
+      {
+        "address": "cc@example.com"
+      }
+    ],
+    "bcc": [
+      {
+        "address": "bcc@example.com"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/bcc.04.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [
+      "bccWithoutHeader"
+    ]
+  },
+  "doctrineReferences": [
+    "§12.2 archival projection",
+    "§12.3 behaviour matrix",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "toEml({ projection: 'archival' }) is the sender's own record. These bytes are deliberately not valid input to any transport: a PreparedSubmission can only be built from a transmitted serialization. Bcc is placed after Cc, following RFC 5322 §3.6.3 field order, because §9.5 omits Bcc entirely."
+}

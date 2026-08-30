@@ -1,0 +1,41 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "uni.05",
+  "category": "uni",
+  "description": "U-label domain in a recipient",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "user@bücher.example"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/uni.05.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.2 internationalization",
+    "§9.4 SMTPUTF8 is the one true exception",
+    "§20.2",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "An A-label domain is exactly equivalent, so emitting it is not a downgrade and adds no capability requirement."
+}

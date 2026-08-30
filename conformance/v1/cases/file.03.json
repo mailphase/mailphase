@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "file.03",
+  "category": "file",
+  "description": "non-ASCII filename, strict profile",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "See attached.",
+    "attachments": [
+      {
+        "source": {
+          "fixture": "fixtures/document.bin"
+        },
+        "filename": "invoice-日本-2026.pdf"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com",
+    "filenameEncoding": "strict"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/file.03.eml",
+    "warnings": {
+      "required": [
+        "nonAsciiFilenameCompat"
+      ],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§8.4 strict profile",
+    "§5.4 nonAsciiFilenameCompat",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "filename* only; no filename and no Content-Type name parameter."
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "mime.12",
+  "category": "mime",
+  "description": "inline with no html",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "inline": [
+      {
+        "source": {
+          "fixture": "fixtures/logo.png"
+        },
+        "cid": "logo@example.com",
+        "mediaType": "image/png"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_ORPHANED_INLINE"
+  },
+  "doctrineReferences": [
+    "§7.2 row 12",
+    "§24.1 OrphanedInlineError"
+  ],
+  "notes": "Row 12. An inline resource with no html to reference it is a programmer error, not a warning."
+}

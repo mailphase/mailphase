@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "dkim.03",
+  "category": "dkim",
+  "description": "List-Unsubscribe and List-Unsubscribe-Post covered by h=",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "sender": {
+      "address": "agent@example.com"
+    },
+    "replyTo": [
+      {
+        "address": "replies@example.com"
+      }
+    ],
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "cc": [
+      {
+        "address": "cc@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "list": {
+      "unsubscribe": {
+        "url": "https://example.com/u/a",
+        "mailto": "unsubscribe@example.com",
+        "oneClick": true
+      }
+    }
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/dkim.03.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [],
+    "invariants": [
+      {
+        "name": "dkimDefaultSignedHeaderList",
+        "description": "The default h= list for this message, in order.",
+        "expected": [
+          "From",
+          "Sender",
+          "Reply-To",
+          "To",
+          "Cc",
+          "Subject",
+          "Date",
+          "Message-ID",
+          "MIME-Version",
+          "Content-Type",
+          "Content-Transfer-Encoding",
+          "List-Unsubscribe",
+          "List-Unsubscribe-Post"
+        ]
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§10.3 default h= list",
+    "§6.5 structured List-* headers",
+    "RFC 8058 §3.1",
+    "RFC 8058 §4",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "RFC 8058 §4 requires both headers to be covered by the signature and named in h=. oneClick requires an HTTPS url, so listUnsubscribeWithoutOneClick does not fire. Every header of the §10.3 base list is present, so the expected h= does not depend on whether absent headers are named (see CORPUS-AMBIGUITY-005)."
+}

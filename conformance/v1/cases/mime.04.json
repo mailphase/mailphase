@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "mime.04",
+  "category": "mime",
+  "description": "html + inline",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "html": "<p><img src=\"cid:logo@example.com\"></p>",
+    "inline": [
+      {
+        "source": {
+          "fixture": "fixtures/logo.png"
+        },
+        "cid": "logo@example.com",
+        "mediaType": "image/png"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/mime.04.eml",
+    "warnings": {
+      "required": [
+        "htmlWithoutText"
+      ],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§7.2 row 4",
+    "§8.2 Content-ID brackets",
+    "§5.4 htmlWithoutText",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Row 4. The html references the inline resource, so inlineWithoutReference does not fire."
+}

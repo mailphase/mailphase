@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "inj.03",
+  "category": "inj",
+  "description": "CRLF in a custom header value",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "headers": {
+      "X-Campaign-Id": "spring\r\nX-Injected: yes"
+    }
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_HEADER_INJECTION"
+  },
+  "doctrineReferences": [
+    "§6.3 emission-time invariant; §24.1 HeaderInjectionError",
+    "§6.4 custom headers"
+  ],
+  "notes": "Custom headers are fully supported and are subject to the same single emission check."
+}

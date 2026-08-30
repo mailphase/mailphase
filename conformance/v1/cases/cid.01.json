@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "cid.01",
+  "category": "cid",
+  "description": "inline image referenced correctly",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "html": "<p><img src=\"cid:logo@example.com\"></p>",
+    "inline": [
+      {
+        "source": {
+          "fixture": "fixtures/logo.png"
+        },
+        "cid": "logo@example.com",
+        "mediaType": "image/png"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/cid.01.eml",
+    "warnings": {
+      "required": [
+        "htmlWithoutText"
+      ],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§8.2 Content-ID and cid:",
+    "RFC 2392",
+    "§7.2 row 4",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Content-ID carries angle brackets; the cid: URL does not. Getting this wrong is the single most common inline-image bug."
+}

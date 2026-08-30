@@ -1,0 +1,46 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "cte.06",
+  "category": "cte",
+  "description": "8-bit content with preferEightBit",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Café déjà vu"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com",
+    "transferEncoding": "preferEightBit"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/cte.06.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [
+      "8BITMIME"
+    ]
+  },
+  "doctrineReferences": [
+    "§9.3 preferEightBit makes serialization capability-dependent",
+    "§20.2",
+    "RFC 6152"
+  ],
+  "notes": "Choosing preferEightBit is the one supported way to leave the capability-independent default, and it is paid for with a hard capability requirement. See CONTRADICTION-001 for the capability token spelling.",
+  "unresolved": [
+    "CONTRADICTION-001"
+  ]
+}

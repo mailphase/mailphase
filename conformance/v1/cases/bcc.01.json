@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bcc.01",
+  "category": "bcc",
+  "description": "to + cc + bcc, transmitted projection",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "cc": [
+      {
+        "address": "cc@example.com"
+      }
+    ],
+    "bcc": [
+      {
+        "address": "bcc@example.com"
+      }
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/bcc.01.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [
+      "bccWithoutHeader"
+    ]
+  },
+  "doctrineReferences": [
+    "§12.1 strategy 1",
+    "§12.2 transmitted projection",
+    "§12.3 behaviour matrix",
+    "§20.2 requirement derivation",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "No Bcc header appears in transmitted bytes, and there is no option that changes that. The bccWithoutHeader capability requirement is derived from §20.2 ('bcc present ⇒ bccWithoutHeader'); the frozen catalog does not state it because plain 'golden' asserts bytes only."
+}

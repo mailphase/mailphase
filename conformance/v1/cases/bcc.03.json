@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bcc.03",
+  "category": "bcc",
+  "description": "bcc only with undisclosedRecipients:true",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "subject": "Test",
+    "text": "Hello.",
+    "bcc": [
+      {
+        "address": "bcc@example.com"
+      }
+    ],
+    "undisclosedRecipients": true
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/bcc.03.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": false
+    },
+    "requires": [
+      "bccWithoutHeader"
+    ]
+  },
+  "doctrineReferences": [
+    "§12.4 undisclosedRecipients",
+    "§5.4 bccOnlyNoVisibleRecipients",
+    "§20.2",
+    "§9.5 canonical header order; §9.1 CRLF and UTF-8; §22.1 deterministic context"
+  ],
+  "notes": "Emits exactly 'To: undisclosed-recipients:;'. The warning set is deliberately NOT asserted exhaustively: §5.4's firing condition for bccOnlyNoVisibleRecipients (bcc non-empty, to and cc empty) is still satisfied here, while the frozen catalog's contrast between bcc.02 (golden+warning) and bcc.03 (golden) suggests suppression. See CORPUS-AMBIGUITY-002.",
+  "unresolved": [
+    "CORPUS-AMBIGUITY-002"
+  ]
+}

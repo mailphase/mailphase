@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "fold.02",
+  "category": "fold",
+  "description": "long References list",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "references": [
+      "mp-r1@example.com",
+      "mp-r2@example.com",
+      "mp-r3@example.com",
+      "mp-r4@example.com",
+      "mp-r5@example.com",
+      "mp-r6@example.com",
+      "mp-r7@example.com",
+      "mp-r8@example.com"
+    ]
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/fold.02.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.6 folding",
+    "§9.5 canonical header order",
+    "RFC 5322 §3.6.4"
+  ],
+  "notes": "Folds between message-ids, never inside one."
+}

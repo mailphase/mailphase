@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "eai.02",
+  "category": "eai",
+  "description": "non-ASCII local-part",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "jörg@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [
+      "SMTPUTF8"
+    ]
+  },
+  "doctrineReferences": [
+    "§6.2",
+    "§9.4",
+    "§20.2",
+    "RFC 6531 §3.2"
+  ],
+  "notes": "No golden: the frozen catalog asserts only the computed requirement set.",
+  "unresolved": [
+    "CONTRADICTION-001"
+  ]
+}

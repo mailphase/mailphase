@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bnd.02",
+  "category": "bnd",
+  "description": "body containing the generated boundary string",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "----mp-b0",
+    "html": "<p>Hello.</p>"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "anyOf": [
+      {
+        "outcome": "error",
+        "errorCode": "MP_BOUNDARY_COLLISION"
+      },
+      {
+        "outcome": "success",
+        "warnings": {
+          "required": [],
+          "exhaustive": false
+        },
+        "requires": [],
+        "invariants": [
+          {
+            "name": "generatedBoundaryAbsentFromAllPartContent",
+            "description": "No line of any part's content is a delimiter line for that part's boundary, i.e. the emitted boundary does not collide with content."
+          }
+        ]
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§24.1 BoundaryCollisionError",
+    "RFC 2046 §5.1.1"
+  ],
+  "notes": "The frozen catalog explicitly permits either outcome ('regenerate or fail; never emit a colliding boundary'), so the corpus preserves the choice instead of selecting a new product behaviour. The regenerating branch carries a named invariant rather than a golden, because the doctrine does not specify what boundary a regeneration produces; authoring one would be inventing implementation behaviour. See CORPUS-GAP-002.",
+  "unresolved": [
+    "CORPUS-GAP-002"
+  ]
+}

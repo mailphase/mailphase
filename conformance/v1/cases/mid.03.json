@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "mid.03",
+  "category": "mid",
+  "description": "Message-ID domain differs from From domain",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "messageId": "supplied-id-3@other.example"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/mid.03.eml",
+    "warnings": {
+      "required": [
+        "messageIdDomainMismatch"
+      ],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§5.4 messageIdDomainMismatch",
+    "§9.1",
+    "Django Trac #6989"
+  ],
+  "notes": "Open for 18 years: hostname-derived ids marked as spam. Mailphase warns and emits what the caller asked for."
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "bcc.05",
+  "category": "bcc",
+  "description": "headers.Bcc supplied",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "headers": {
+      "Bcc": "hidden@example.com"
+    }
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_RESERVED_HEADER"
+  },
+  "doctrineReferences": [
+    "§6.4 reserved header names",
+    "§12.3 behaviour matrix",
+    "§24.1 ReservedHeaderError"
+  ],
+  "notes": "Bcc is a reserved header name. jordan-wright/email's Headers.Add(\"Bcc\") adding a visible Bcc header is the evidenced failure this forecloses."
+}

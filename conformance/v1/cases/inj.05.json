@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "inj.05",
+  "category": "inj",
+  "description": "CRLF inside a List-Unsubscribe URL",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "list": {
+      "unsubscribe": {
+        "url": "https://example.com/u/a\r\nX-Injected: yes"
+      }
+    }
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_HEADER_INJECTION"
+  },
+  "doctrineReferences": [
+    "§6.3 emission-time invariant; §24.1 HeaderInjectionError",
+    "§6.5 structured List-* headers",
+    "GHSA-268h-hp4c-crq3"
+  ],
+  "notes": "The structured List-* path was Nodemailer's second 2026 advisory: a comment sub-field that skipped the normal header-building path. Mailphase has one path."
+}

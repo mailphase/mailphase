@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "addr.05",
+  "category": "addr",
+  "description": "quoted local-part containing '>' , any policy",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "raw": "\"foo@psres.net> ORCPT=admin@admin.com\"@test.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "allowQuotedLocalPart": true
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "error",
+    "errorCode": "MP_INVALID_ADDRESS"
+  },
+  "doctrineReferences": [
+    "§6.2 rejection table (always, with no policy that enables it)",
+    "go-mail #495"
+  ],
+  "notes": "The policy flag is deliberately set true so the case proves that '>' is rejected under the widest policy, not merely under the default."
+}

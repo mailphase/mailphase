@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "mid.01",
+  "category": "mid",
+  "description": "Message-ID stable across two serializations of one Message",
+  "operation": "invariant",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello."
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": [],
+    "invariants": [
+      {
+        "name": "messageIdStableAcrossSerializations",
+        "description": "Serializing one composed Message twice under equal contexts emits the same Message-ID both times, because the id is minted at compose()."
+      }
+    ]
+  },
+  "doctrineReferences": [
+    "§5.2 messageId minted at compose()",
+    "§9.2 determinism consequences",
+    "§18.4 idempotency"
+  ],
+  "notes": "This is what makes retry-safe receiver-side deduplication possible. Jakarta #595's millisecond-timestamp ids that 'can collide across processes' are why the default is UUIDv7."
+}

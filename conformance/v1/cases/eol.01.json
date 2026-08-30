@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "eol.01",
+  "category": "eol",
+  "description": "LF-only line endings in a text body",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "address": "recipient@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "line one\nline two\nline three"
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/eol.01.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§9.1 line ending is always CRLF",
+    "§10.1 (PHPMailer #1285)"
+  ],
+  "notes": "Always-CRLF removes the DKIM failure mode in which the hash covered LF and the wire carried CRLF."
+}

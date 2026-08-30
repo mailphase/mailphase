@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/conformance-case-v1.schema.json",
+  "formatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "id": "addr.04",
+  "category": "addr",
+  "description": "quoted local-part, allowQuotedLocalPart:true",
+  "operation": "serialize",
+  "input": {
+    "from": {
+      "address": "sender@example.com"
+    },
+    "to": [
+      {
+        "raw": "\"weird name\"@example.com"
+      }
+    ],
+    "subject": "Test",
+    "text": "Hello.",
+    "allowQuotedLocalPart": true
+  },
+  "context": {
+    "at": "2026-01-01T00:00:00Z",
+    "domain": "example.com"
+  },
+  "expect": {
+    "outcome": "success",
+    "golden": "goldens/addr.04.eml",
+    "warnings": {
+      "required": [],
+      "exhaustive": true
+    },
+    "requires": []
+  },
+  "doctrineReferences": [
+    "§6.2 allowQuotedLocalPart widens acceptance to quoted-string local-parts"
+  ],
+  "notes": "Widened acceptance, with every character in the §6.2 rejection table still rejected. The doctrine names this flag but not where it lives on the input; the corpus places it beside undisclosedRecipients as a top-level message-policy flag (DERIVATION.md rule I2)."
+}
