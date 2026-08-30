@@ -7,7 +7,7 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -53,15 +53,26 @@ test("the root manifest pins the package manager and the Node line", () => {
   assert.equal(root.private, true);
 });
 
-test("the bootstrap suite has no external dependencies", () => {
-  // The authority checks must run from a clean checkout without reaching a registry. If this
-  // ever needs to change, it is a deliberate decision, not a drive-by `pnpm add`.
+test("the TypeScript compiler is the repository's only external dependency", () => {
+  // Milestone 1 had no external dependencies at all. Milestone 2 adds exactly one — the compiler,
+  // which cannot be avoided and must be pinned so that a declaration file is a function of the
+  // repository rather than of whoever ran the build. Everything else the tooling needs (the JSON
+  // Schema validator, the tar reader, the comparator, the test runner) is Node's standard library.
+  //
+  // The point of this test is that the second external dependency has to be a deliberate decision
+  // rather than a drive-by `pnpm add`.
   const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
-  assert.equal(root.dependencies, undefined);
-  assert.equal(root.devDependencies, undefined);
-  const lock = readFileSync(join(REPO_ROOT, "pnpm-lock.yaml"), "utf8");
-  assert.ok(!lock.includes("registry.npmjs.org"), "the lockfile resolves nothing from a registry");
-  assert.ok(!/^packages:/m.test(lock), "the lockfile has no third-party package graph");
+  assert.equal(root.dependencies, undefined, "the root workspace has no runtime dependencies");
+
+  const dev = Object.keys(root.devDependencies ?? {});
+  const allowed = ["typescript"];
+  const unexpected = dev.filter((d) => !allowed.includes(d));
+  assert.deepEqual(unexpected, [], `unexpected root devDependencies: ${unexpected.join(", ")}`);
+
+  // And no package may carry one of its own.
+  for (const { manifest } of readWorkspace()) {
+    assert.equal(manifest.devDependencies, undefined, `${manifest.name} must not pin its own toolchain`);
+  }
 });
 
 // --- proof that the check can fail --------------------------------------------------
@@ -137,15 +148,62 @@ test("@mailphase/conformance may not stage executable directories", () => {
   assert.match(checkPolicy(packages).join("\n"), /"files" must not stage scripts\//);
 });
 
-test("no package shell exports an API yet", () => {
+test("the packages that are still shells export nothing at all", () => {
+  // `@mailphase/message` graduated to a contract package in milestone 2. The other five stay
+  // shells until a milestone authors their contracts against the doctrine, and this is what stops
+  // one of them from quietly acquiring an API in the meantime.
+  const shells = ["@mailphase/smtp", "@mailphase/dkim", "@mailphase/testing", "@mailphase/resend", "mailphase"];
   for (const { manifest, path } of readWorkspace()) {
-    if (manifest.name === "@mailphase/conformance") continue;
+    if (!shells.includes(manifest.name)) continue;
     const source = readFileSync(join(path, "src", "index.ts"), "utf8");
-    assert.match(source, /export \{\};/, `${manifest.name} must remain a shell in this milestone`);
+    assert.match(source, /export \{\};/, `${manifest.name} must remain a shell`);
     assert.ok(
       !/export (const|function|class|type|interface|default)/.test(source),
-      `${manifest.name}: no public API may be authored before the contracts milestone`,
+      `${manifest.name}: no API may be authored before its own contracts milestone`,
     );
+  }
+});
+
+test("@mailphase/message exports type contracts and no runtime behaviour", () => {
+  // The compiler-backed form of this assertion — that every export is type-only and that the
+  // emitted JavaScript has no runtime exports at all — lives in `public-signatures.test.mjs` and
+  // `check-package-resolution.mjs`. What is checked here is the cheaper, complementary property:
+  // that no *implementation* has appeared in the sources.
+  const message = readWorkspace().find((p) => p.manifest.name === "@mailphase/message");
+  const unimplemented = [
+    "compose", "revise", "mailbox", "parseMailbox", "parseMailboxList", "envelopeMailbox",
+    "contentId", "cidUrl", "serialize", "defaultContext", "deriveEnvelope", "envelope",
+    "prepared", "assertAccepted", "describeResult", "isRetryable",
+  ];
+  const files = readdirSync(join(message.path, "src")).filter((f) => f.endsWith(".ts"));
+  for (const file of files) {
+    const source = readFileSync(join(message.path, "src", file), "utf8");
+    assert.ok(
+      !/^export (const|function|class|let|var|default)\b/m.test(source),
+      `src/${file} exports a runtime value; this milestone authors type contracts only`,
+    );
+    for (const name of unimplemented) {
+      assert.ok(
+        !new RegExp(`^export (declare )?(async )?function ${name}\\b`, "m").test(source),
+        `src/${file} implements ${name}(), which belongs to a later milestone`,
+      );
+    }
+  }
+  assert.ok(files.length >= 9, "the contract layer should be split across modules, not one file");
+});
+
+test("no placeholder throws a not-implemented error anywhere in the workspace", () => {
+  // A placeholder that throws is a runtime lie: it makes a package look implemented to anything
+  // that only checks whether an export exists.
+  for (const { manifest, path } of readWorkspace()) {
+    if (manifest.name === "@mailphase/conformance") continue;
+    for (const file of readdirSync(join(path, "src")).filter((f) => f.endsWith(".ts"))) {
+      const source = readFileSync(join(path, "src", file), "utf8");
+      assert.ok(
+        !/not implemented|notImplemented|NOT_IMPLEMENTED/i.test(source),
+        `${manifest.name}/src/${file} contains a not-implemented placeholder`,
+      );
+    }
   }
 });
 

@@ -55,6 +55,26 @@ const EXPECTED = {
     // Data only: no executable logic may ship with the corpus (Product Doctrine §23.1).
     mustNotMatch: [/\.(m|c)?js$/, /\.ts$/, /\.sh$/, /\.py$/],
   },
+  "@mailphase/message": {
+    // The contract package ships its build output, not its sources: `dist/types` for the
+    // declarations, and an ESM and a CommonJS entry so that both halves of the ecosystem resolve
+    // it (Product Doctrine §3.4).
+    mustInclude: [
+      "package.json", "README.md", "LICENSE",
+      "dist/types/index.d.ts",
+      "dist/esm/index.js",
+      "dist/esm/index.d.ts",
+      "dist/cjs/index.js",
+      "dist/cjs/index.d.ts",
+      // The marker that makes `dist/cjs` CommonJS despite the package being `"type": "module"`.
+      "dist/cjs/package.json",
+    ],
+    allowedPaths: ["package.json", "README.md", "LICENSE"],
+    allowedPrefixes: ["dist/"],
+    // Sources, tests, build scripts and compiler configuration are repository material, not
+    // published material. `.test-d.ts` fixtures in particular would ship deliberate type errors.
+    mustNotMatch: [/^src\//, /^test\//, /^scripts\//, /^tsconfig/, /\.test-d\.ts$/, /\.map$/],
+  },
   default: {
     allowedPaths: ["package.json", "README.md", "LICENSE"],
     allowedPrefixes: ["src/"],

@@ -14,13 +14,17 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "pnpm --filter @mailphase/message run build",
+    "typecheck": "pnpm --filter @mailphase/message run typecheck",
     "workspace:policy": "node tools/workspace/check-dependency-policy.mjs",
+    "signatures:verify": "node tools/workspace/check-public-signatures.mjs",
+    "resolution:verify": "node tools/workspace/check-package-resolution.mjs",
     "conformance:validate": "node tools/conformance/validate-corpus.mjs",
     "conformance:manifest": "node tools/conformance/generate-manifest.mjs",
     "conformance:check-generated": "node tools/conformance/generate-manifest.mjs --check",
     "conformance:compare": "node tools/conformance/compare.mjs",
     "pack:verify": "node tools/workspace/check-package-contents.mjs",
-    "test": "node --test tools/conformance/test/*.test.mjs tools/workspace/test/*.test.mjs",
-    "verify": "pnpm run workspace:policy && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
+    "test": "node --test tools/conformance/test/*.test.mjs tools/conformance/typescript/test/*.test.mjs tools/workspace/test/*.test.mjs",
+    "verify": "pnpm run workspace:policy && pnpm run typecheck && pnpm run build && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
   }
 }

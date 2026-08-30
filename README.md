@@ -13,19 +13,25 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Runtime implementation is not present yet
+## Contracts exist; runtime behaviour does not
 
 **No Mailphase behaviour is implemented in this repository.** There is no `compose()`, no
-serializer, no envelope, no SMTP client, no DKIM signer, no transport, no facade and no CLI. Every
-package under `packages/` is a shell.
+serializer, no envelope derivation, no address parsing, no SMTP client, no DKIM signer, no
+transport, no facade and no CLI.
 
-That is deliberate, and it is what this milestone is for. The order matters: an implementation that
-arrives before its authority ends up defining its own truth, and then the tests are written to
-agree with the code. So the authority is established first — the frozen doctrine, 70 concrete
-conformance cases with authored golden bytes, a comparator that provably rejects wrong
-observations, and package boundaries that a later change cannot quietly widen.
+What does exist, as of milestone 2, is the **shared TypeScript contract layer**:
+`@mailphase/message` authors all 43 shared type names frozen in Product Doctrine §24.1, exported
+type-only, and nothing else. The distinctions the product is built on are now mechanical rather
+than documentary — `MessageInput` is not a `Message`, a transport cannot receive something it could
+re-serialize, `CompletionUnknown` is a value rather than an exception, and `retryMayDuplicate` is
+not `retry`.
 
-Code arrives next, and it has something to be wrong against.
+That order is deliberate. An implementation that arrives before its authority ends up defining its
+own truth, and then the tests are written to agree with the code. So the authority came first — the
+frozen doctrine, 70 concrete conformance cases with authored golden bytes, a comparator that
+provably rejects wrong observations, and package boundaries a later change cannot quietly widen —
+and then the contracts those authorities constrain. Runtime code arrives next, and it has something
+to be wrong against.
 
 ---
 
@@ -36,7 +42,7 @@ Product Doctrine                          research/mailphase-product-doctrine.md
         ↓
 Authored conformance cases + goldens      conformance/v1/cases/, conformance/v1/goldens/
         ↓
-Public TypeScript contracts               packages/*/src/  (not yet authored)
+Public TypeScript contracts               packages/message/src/  (authored; others pending)
         ↓
 Runtime implementation                    (not yet present)
 ```
@@ -65,9 +71,11 @@ Two consequences worth stating plainly:
 | `research/dossiers/` | Nine evidence dossiers plus the full bibliography (795 URLs). |
 | `conformance/v1/` | The language-neutral conformance corpus: 70 cases, 52 goldens, schemas. |
 | `conformance/v1/DERIVATION.md` | Why each golden says what it says, rule by rule, with authority marks. |
-| `conformance/v1/CONTRADICTIONS.md` | Where the authority disagrees with itself. Recorded, not resolved. |
+| `conformance/v1/CONTRADICTIONS.md` | Where the authority disagrees with itself. Recorded; closed only by a dated `RESOLVED` section that never deletes the original. |
+| `docs/implementation-decisions/` | Decisions the implementation had to make, and why. Governance, never product semantics. |
 | `tools/conformance/` | The corpus validator, manifest generator and comparator. Repository tooling. |
-| `tools/workspace/` | Dependency-policy and package-content verification. |
+| `tools/workspace/` | Dependency-policy, public-signature, resolution and package-content verification. |
+| `tools/conformance/typescript/` | The capability representation adapter between TypeScript and the corpus. |
 
 Research prose is imported verbatim and is never rewritten as part of implementation work.
 
@@ -77,7 +85,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: compose, serialize, addresses, envelope, and the shared contract types. Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: compose, serialize, addresses, envelope, and the shared contract types. **The 43 shared types are authored; runtime behaviour is not.** Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -99,8 +107,10 @@ Nothing is published from this milestone. Every package is `private`.
 
 ## Running the bootstrap validation suite
 
-Requires Node ≥ 22 and pnpm (pinned by `packageManager`). The suite deliberately has **no external
-dependencies at all**, so it runs from a clean checkout without reaching a package registry.
+Requires Node ≥ 22 and pnpm (pinned by `packageManager`). The only external dependency in the whole
+repository is the TypeScript compiler, pinned in `pnpm-lock.yaml`; everything else — the JSON Schema
+validator, the tar reader, the comparator, the test runner — is Node's standard library, so the
+authority checks stay auditable and the dependency surface stays close to zero.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -112,6 +122,10 @@ pnpm run verify
 | Step | Command | What it proves |
 |---|---|---|
 | Workspace policy | `pnpm run workspace:policy` | The seven packages exist with exactly the frozen dependency boundaries, in lockstep, with no cycles. |
+| Typecheck | `pnpm run typecheck` | The contracts compile under `strict`, and the positive and negative type fixtures hold — every `@ts-expect-error` still errors. |
+| Build | `pnpm run build` | `@mailphase/message` emits declarations plus ESM and CommonJS entries. |
+| Public signatures | `pnpm run signatures:verify` | Exactly the frozen 43 exports, all type-only; no `any`, no `node:`, no `Buffer`, no `NodeJS.*` in the declaration output; every public property readonly. |
+| Resolution | `pnpm run resolution:verify` | A real external consumer resolves the package as ESM, as CommonJS, and for types under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
 | Tests | `pnpm test` | The falsification self-tests and the schema, manifest and workspace tests. |
@@ -123,6 +137,8 @@ Individual commands:
 pnpm run conformance:validate      # validate the authored corpus
 pnpm run conformance:manifest      # regenerate manifest.generated.json
 pnpm run conformance:compare -- my-runner.observation.json
+pnpm run typecheck                 # contracts and type fixtures
+pnpm run build                     # @mailphase/message dist/{esm,cjs,types}
 ```
 
 No step writes to a committed file, and no step needs the network.
@@ -139,6 +155,14 @@ These tests say nothing about whether Mailphase conforms to anything — there i
 yet. They exist because an authority that cannot fail an implementation is decoration.
 
 ---
+
+## Capability spellings
+
+`Capability` uses camelCase literals (`"smtpUtf8"`) in TypeScript; the language-neutral corpus uses
+the SMTP extension keywords (`SMTPUTF8`). Both are correct in their own domain, an explicit mapping
+connects them, and neither authority was rewritten to suit the other — see
+`docs/implementation-decisions/0001-capability-representation.md`, which closes
+`CONTRADICTION-001`.
 
 ## Other languages
 

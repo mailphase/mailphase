@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+/**
+ * Prove that a real consumer can resolve `@mailphase/message` — as ESM, as CommonJS, and for types
+ * in both module systems.
+ *
+ * Product Doctrine §3.4 freezes **dual ESM + CJS via an `exports` map, for every package**, and the
+ * cited reason is empirical: emailjs's ESM-only posture sits at 0.2% of Nodemailer's volume, and
+ * CJS is still the majority of the installed base. A dual build that has never been resolved from
+ * outside the repository is a claim, not a fact — the failure mode is always the same, a consumer
+ * who cannot `require()` what the README says they can.
+ *
+ * So this builds a throwaway consumer package in a temporary directory, links the real package into
+ * it, and resolves it four ways from outside the workspace. Nothing is published and nothing is
+ * written into the repository.
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MESSAGE_PACKAGE, REPO_ROOT } from "./lib/typescript-surface.mjs";
+
+const require = createRequire(join(REPO_ROOT, "package.json"));
+
+function makeConsumer(type) {
+  const dir = mkdtempSync(join(tmpdir(), `mailphase-consumer-${type}-`));
+  writeFileSync(
+    join(dir, "package.json"),
+    `${JSON.stringify({ name: `consumer-${type}`, private: true, version: "0.0.0", type }, null, 2)}\n`,
+  );
+  mkdirSync(join(dir, "node_modules", "@mailphase"), { recursive: true });
+  symlinkSync(MESSAGE_PACKAGE, join(dir, "node_modules", "@mailphase", "message"), "dir");
+  return dir;
+}
+
+/** Resolve and load the package at runtime, from a consumer of the given module type. */
+function checkRuntime(type, source, file) {
+  const dir = makeConsumer(type);
+  try {
+    writeFileSync(join(dir, file), source);
+    const out = execFileSync(process.execPath, [join(dir, file)], { encoding: "utf8" });
+    return out.trim();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Resolve the package's types from a consumer of the given module type. */
+function checkTypes(type, tsc) {
+  const dir = makeConsumer(type);
+  try {
+    // A type-only import plus a use of the type. If the exports map's `types` condition is wrong,
+    // this fails to resolve; if the declarations are wrong, it fails to compile.
+    writeFileSync(
+      join(dir, "consumer.ts"),
+      [
+        'import type { SendResult, Capability, PreparedSubmission, Transport } from "@mailphase/message";',
+        "",
+        "declare const result: SendResult;",
+        "declare const submission: PreparedSubmission;",
+        "declare const transport: Transport;",
+        "export const caps: readonly Capability[] = submission.requires;",
+        "export const sent = transport.submit(submission);",
+        "export function kind(): string {",
+        "  switch (result.kind) {",
+        '    case "accepted": return result.acceptedAt;',
+        '    case "partiallyAccepted": return String(result.accepted.length);',
+        '    case "notSent": return result.reason;',
+        '    case "completionUnknown": return result.explanation;',
+        "  }",
+        "}",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      join(dir, "tsconfig.json"),
+      `${JSON.stringify(
+        {
+          compilerOptions: {
+            target: "ES2022",
+            lib: ["ES2022", "DOM"],
+            module: "NodeNext",
+            moduleResolution: "NodeNext",
+            strict: true,
+            noEmit: true,
+            types: [],
+            skipLibCheck: false,
+          },
+          include: ["consumer.ts"],
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    execFileSync(process.execPath, [tsc, "-p", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return "ok";
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+export function verifyResolution() {
+  const problems = [];
+  const notes = [];
+
+  if (!existsSync(join(MESSAGE_PACKAGE, "dist", "esm", "index.js"))) {
+    problems.push("dist is not built; run `pnpm --filter @mailphase/message run build` first");
+    return { problems, notes };
+  }
+
+  // ── ESM ────────────────────────────────────────────────────────────────────────────────────
+  try {
+    const out = checkRuntime(
+      "module",
+      [
+        'import * as mailphase from "@mailphase/message";',
+        "// The package exports types only, so the namespace is legitimately empty. What is being",
+        "// proved here is that the `import` condition resolves and the module loads.",
+        'console.log(JSON.stringify({ loaded: true, runtimeExports: Object.keys(mailphase) }));',
+        "",
+      ].join("\n"),
+      "consumer.mjs",
+    );
+    const parsed = JSON.parse(out);
+    if (!parsed.loaded) problems.push("ESM consumer did not load the package");
+    if (parsed.runtimeExports.length > 0) {
+      problems.push(
+        `ESM entry exports runtime values (${parsed.runtimeExports.join(", ")}); this milestone ` +
+          "authors type contracts only",
+      );
+    }
+    notes.push("ESM  import resolved, 0 runtime exports (type-only package)");
+  } catch (error) {
+    problems.push(`ESM resolution failed: ${error.message.split("\n")[0]}`);
+  }
+
+  // ── CommonJS ───────────────────────────────────────────────────────────────────────────────
+  try {
+    const out = checkRuntime(
+      "commonjs",
+      [
+        'const mailphase = require("@mailphase/message");',
+        'console.log(JSON.stringify({ loaded: true, runtimeExports: Object.keys(mailphase).filter((k) => k !== "__esModule") }));',
+        "",
+      ].join("\n"),
+      "consumer.cjs",
+    );
+    const parsed = JSON.parse(out);
+    if (!parsed.loaded) problems.push("CommonJS consumer did not load the package");
+    if (parsed.runtimeExports.length > 0) {
+      problems.push(`CJS entry exports runtime values (${parsed.runtimeExports.join(", ")})`);
+    }
+    notes.push("CJS  require resolved, 0 runtime exports (type-only package)");
+  } catch (error) {
+    problems.push(`CommonJS resolution failed: ${error.message.split("\n")[0]}`);
+  }
+
+  // ── types, from both module systems ────────────────────────────────────────────────────────
+  let tsc;
+  try {
+    tsc = require.resolve("typescript/lib/tsc.js");
+  } catch {
+    problems.push("TypeScript is not installed; run `pnpm install --frozen-lockfile`");
+    return { problems, notes };
+  }
+
+  for (const type of ["module", "commonjs"]) {
+    try {
+      checkTypes(type, tsc);
+      notes.push(`types resolved and compiled from a "type": "${type}" consumer`);
+    } catch (error) {
+      const detail = `${error.stdout ?? ""}${error.stderr ?? ""}`.trim() || error.message;
+      problems.push(`type resolution failed for a "${type}" consumer:\n      ${detail.split("\n").slice(0, 6).join("\n      ")}`);
+    }
+  }
+
+  return { problems, notes };
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMain) {
+  const { problems, notes } = verifyResolution();
+  if (problems.length) {
+    console.error("package resolution FAILED\n");
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
+  console.log("package resolution OK");
+  for (const n of notes) console.log(`  ${n}`);
+}

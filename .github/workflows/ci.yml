@@ -1,12 +1,15 @@
 name: bootstrap-validation
 
-# The authority checks for the Mailphase implementation monorepo.
+# The authority and contract checks for the Mailphase implementation monorepo.
 #
-# Two properties this workflow must keep:
+# Three properties this workflow must keep:
 #   1. No job modifies a committed file. Every check verifies; none of them fixes.
 #   2. No job can regenerate a golden from an implementation. There is no such path in this
 #      repository, and adding one would make the conformance corpus a snapshot instead of a
 #      specification.
+#   3. No job may generate the product's TypeScript contracts from the corpus. The direction of
+#      authority is doctrine → contracts, and the corpus must remain able to contradict the
+#      implementation.
 #
 # Nothing is published here. There are no registry credentials in this workflow.
 
@@ -26,9 +29,9 @@ concurrency:
 
 jobs:
   bootstrap:
-    name: authority, corpus and packaging
+    name: contracts, authority and packaging
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Check out a clean tree
@@ -45,26 +48,50 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Install
+      # The lockfile pins the exact compiler. A declaration file must be a function of the
+      # repository, not of whoever ran the build.
+      - name: Install under the frozen lockfile
         run: pnpm install --frozen-lockfile
 
-      # ---- authority ---------------------------------------------------------------
+      - name: Report the pinned toolchain
+        run: |
+          echo "node    $(node --version)"
+          echo "pnpm    $(pnpm --version)"
+          echo "tsc     $(node -e 'console.log(require("typescript/package.json").version)')"
+
+      # ---- workspace boundaries ----------------------------------------------------
       - name: Workspace dependency policy
         run: pnpm run workspace:policy
 
+      # ---- the TypeScript contract layer -------------------------------------------
+      - name: Typecheck contracts and type fixtures
+        # Also runs the positive and negative type tests: a `@ts-expect-error` whose error has
+        # stopped happening fails here, which is what makes the negative fixtures load-bearing.
+        run: pnpm run typecheck
+
+      - name: Build declarations, ESM and CommonJS
+        run: pnpm run build
+
+      - name: Public signature gates
+        run: pnpm run signatures:verify
+
+      - name: ESM and CommonJS resolution from an external consumer
+        run: pnpm run resolution:verify
+
+      # ---- conformance authority ---------------------------------------------------
       - name: Conformance schema and catalog validation
         run: pnpm run conformance:validate
 
       - name: Generated artifacts reproduce with no diff
         run: pnpm run conformance:check-generated
 
-      - name: Conformance comparator self-tests and corpus integrity
+      - name: Comparator self-tests, corpus integrity, capability mapping, signature gates
         run: pnpm test
 
       - name: Package packing and content verification
         run: pnpm run pack:verify
 
-      # ---- the two invariants above, asserted rather than assumed -------------------
+      # ---- the invariants above, asserted rather than assumed -----------------------
       - name: No job modified a committed file
         run: |
           if [ -n "$(git status --porcelain)" ]; then
@@ -85,11 +112,11 @@ jobs:
           fi
           echo "goldens and fixtures are unchanged by checkout"
 
-      - name: No regeneration path exists for goldens
+      - name: No regeneration path exists for goldens or contracts
         run: |
-          # A grep is a blunt instrument, and that is appropriate here: this is a rule about what
-          # the repository may never contain, not a rule about how any one file is written.
-          # --exclude=ci.yml keeps this step from matching the pattern it is carrying.
+          # A grep is a blunt instrument, and that is appropriate here: these are rules about what
+          # the repository may never contain, not rules about how any one file is written.
+          # --exclude=ci.yml keeps this step from matching the patterns it is carrying.
           if grep -rInE 'UPDATE_GOLDEN|regenerate.?goldens|--update-goldens|writeFileSync\(.*goldens' \
               --include='*.mjs' --include='*.js' --include='*.ts' --include='*.yml' \
               --exclude='ci.yml' \
@@ -97,4 +124,19 @@ jobs:
             echo "::error::a golden-regeneration path was introduced; goldens are authored, never generated"
             exit 1
           fi
-          echo "no golden-regeneration path"
+          if grep -rInE 'generate.?(types|contracts|declarations).?from.?(corpus|cases)|corpus.?to.?typescript' \
+              --include='*.mjs' --include='*.js' --include='*.ts' --include='*.yml' \
+              --exclude='ci.yml' \
+              tools .github packages; then
+            echo "::error::contracts may not be generated from the corpus; authority runs doctrine -> contracts"
+            exit 1
+          fi
+          echo "no regeneration path for goldens or contracts"
+
+      - name: Build output is not committed
+        run: |
+          if git ls-files --error-unmatch packages/message/dist >/dev/null 2>&1; then
+            echo "::error::dist/ is tracked; build output is derived and must stay untracked"
+            exit 1
+          fi
+          echo "dist/ is untracked, as intended"
