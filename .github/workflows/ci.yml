@@ -1,0 +1,100 @@
+name: bootstrap-validation
+
+# The authority checks for the Mailphase implementation monorepo.
+#
+# Two properties this workflow must keep:
+#   1. No job modifies a committed file. Every check verifies; none of them fixes.
+#   2. No job can regenerate a golden from an implementation. There is no such path in this
+#      repository, and adding one would make the conformance corpus a snapshot instead of a
+#      specification.
+#
+# Nothing is published here. There are no registry credentials in this workflow.
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bootstrap:
+    name: authority, corpus and packaging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out a clean tree
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm from the pinned packageManager field
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # ---- authority ---------------------------------------------------------------
+      - name: Workspace dependency policy
+        run: pnpm run workspace:policy
+
+      - name: Conformance schema and catalog validation
+        run: pnpm run conformance:validate
+
+      - name: Generated artifacts reproduce with no diff
+        run: pnpm run conformance:check-generated
+
+      - name: Conformance comparator self-tests and corpus integrity
+        run: pnpm test
+
+      - name: Package packing and content verification
+        run: pnpm run pack:verify
+
+      # ---- the two invariants above, asserted rather than assumed -------------------
+      - name: No job modified a committed file
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::a CI step modified the working tree; checks must verify, not fix"
+            git status --porcelain
+            git --no-pager diff
+            exit 1
+          fi
+          echo "working tree is clean"
+
+      - name: Goldens survived checkout byte-for-byte
+        run: |
+          # .gitattributes marks goldens -text so Git may not translate them. If a checkout
+          # ever produced different bytes, every downstream comparison would be meaningless.
+          if ! git diff --quiet -- conformance/v1/goldens conformance/v1/fixtures; then
+            echo "::error::checkout altered golden or fixture bytes"
+            exit 1
+          fi
+          echo "goldens and fixtures are unchanged by checkout"
+
+      - name: No regeneration path exists for goldens
+        run: |
+          # A grep is a blunt instrument, and that is appropriate here: this is a rule about what
+          # the repository may never contain, not a rule about how any one file is written.
+          # --exclude=ci.yml keeps this step from matching the pattern it is carrying.
+          if grep -rInE 'UPDATE_GOLDEN|regenerate.?goldens|--update-goldens|writeFileSync\(.*goldens' \
+              --include='*.mjs' --include='*.js' --include='*.ts' --include='*.yml' \
+              --exclude='ci.yml' \
+              tools .github packages; then
+            echo "::error::a golden-regeneration path was introduced; goldens are authored, never generated"
+            exit 1
+          fi
+          echo "no golden-regeneration path"
