@@ -1,13 +1,111 @@
 /**
- * @mailphase/message
+ * `@mailphase/message` — the shared TypeScript contract layer.
  *
- * Package shell. No public API is implemented in this milestone.
+ * > Mailphase composes email that is correct by construction, serializes it to bytes you can
+ * > reproduce exactly, and tells you what the server actually did with it — including when it
+ * > cannot know.
  *
- * The public surface of this package is frozen in
- * `research/mailphase-product-doctrine.md` §24 and must be authored as TypeScript
- * contracts *before* any runtime behaviour, and demonstrated against the authored
- * conformance corpus in `conformance/v1/` *after* it.
+ * **This package currently exports types and nothing else.** No runtime behaviour is implemented:
+ * there is no `compose()`, no serializer, no envelope derivation, no address parsing. Those arrive
+ * in later milestones, and until they do this package deliberately ships no function that would
+ * have to lie about what it does.
  *
- * Adding an export here without a corresponding doctrine reference is a defect.
+ * ## The four boundaries this file exists to make mechanical
+ *
+ * ```
+ * MessageInput  →  Message  →  SerializedMessage  →  PreparedSubmission
+ * ```
+ *
+ * - **`MessageInput` is not a `Message`.** Input is what a caller writes; a `Message` is validated,
+ *   normalized, frozen and branded. `compose()` is the only arrow between them.
+ * - **A `Message` is not a `SerializedMessage`.** Bytes are produced once, from a message and a
+ *   context, and are a pure function of the pair.
+ * - **A `SerializedMessage` is not a `PreparedSubmission`.** A submission carries bytes plus the
+ *   envelope plus the requirements, and it is the only thing a transport ever sees.
+ * - **Message headers are not the SMTP envelope.** `HeaderMailbox` may carry a display name;
+ *   `EnvelopeMailbox` is a bare address by type. `To:` renders what the caller wrote; the envelope
+ *   is de-duplicated. `ReversePath` may be `null`, because `<>` is a legal envelope sender and an
+ *   illegal `From:`.
+ *
+ * And two more the result model makes mechanical:
+ *
+ * - **Submission acceptance is not delivery.** No field is named `delivered` and no variant implies
+ *   it. A 250 is a custody receipt.
+ * - **Transport outcomes are values, not exceptions.** `CompletionUnknown` is a first-class result,
+ *   which is what makes it impossible for a `catch`-and-retry idiom to blind-retry an ambiguous
+ *   send.
+ *
+ * ## A note on capability spellings
+ *
+ * `Capability` uses camelCase string literals (`"smtpUtf8"`, `"eightBitMime"`) — that is the
+ * **TypeScript** representation. The language-neutral conformance corpus names the same two
+ * capabilities by their SMTP extension keywords (`SMTPUTF8`, `8BITMIME`) — that is the
+ * **protocol** representation. Both are correct in their own domain; see
+ * `docs/implementation-decisions/0001-capability-representation.md`.
+ *
+ * ## What is exported
+ *
+ * Exactly the 43 shared type names frozen in Product Doctrine §24.1, and nothing else. Helper
+ * types exist inside the package where a shape would otherwise be repeated, but they are not
+ * re-exported here and the package's `exports` map allows no deep import, so the public namespace
+ * is precisely the frozen one.
  */
-export {};
+
+// ── addresses and identity ────────────────────────────────────────────────────────────────────
+export type {
+  AddrSpec,
+  ContentId,
+  EnvelopeMailbox,
+  HeaderMailbox,
+  MessageId,
+  Recipient,
+  ReversePath,
+} from "./address.js";
+
+// ── content ───────────────────────────────────────────────────────────────────────────────────
+export type {
+  Attachment,
+  CalendarPart,
+  HeaderValue,
+  InlineResource,
+  ListHeaders,
+  Source,
+} from "./content.js";
+
+// ── the message ───────────────────────────────────────────────────────────────────────────────
+export type { Message, MessageInput, Warning } from "./message.js";
+
+// ── serialization and submission ──────────────────────────────────────────────────────────────
+export type {
+  MimeNode,
+  PreparedSubmission,
+  SerializationContext,
+  SerializedMessage,
+  StructuredProjection,
+} from "./serialization.js";
+
+// ── envelope ──────────────────────────────────────────────────────────────────────────────────
+export type { Dsn, Envelope, EnvelopeOverride } from "./envelope.js";
+
+// ── capabilities and transport ────────────────────────────────────────────────────────────────
+export type { Capability, TransportCapabilities } from "./capability.js";
+export type { SubmitOptions, Transport } from "./transport.js";
+
+// ── the total result model ────────────────────────────────────────────────────────────────────
+export type {
+  Accepted,
+  CompletionUnknown,
+  Diagnostics,
+  Mitigation,
+  NotSent,
+  PartiallyAccepted,
+  Phase,
+  Reason,
+  RecipientOutcome,
+  RetryGuidance,
+  SendRecord,
+  SendResult,
+} from "./result.js";
+
+// ── observability ─────────────────────────────────────────────────────────────────────────────
+export type { MailphaseEvent, Observer, TlsState } from "./observability.js";
