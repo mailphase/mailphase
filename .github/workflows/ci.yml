@@ -63,6 +63,9 @@ jobs:
       - name: Workspace dependency policy
         run: pnpm run workspace:policy
 
+      - name: Runtime portability and import audit
+        run: pnpm run runtime:portability
+
       # ---- the TypeScript contract layer -------------------------------------------
       - name: Typecheck contracts and type fixtures
         # Also runs the positive and negative type tests: a `@ts-expect-error` whose error has
@@ -88,7 +91,7 @@ jobs:
       - name: Generated artifacts reproduce with no diff
         run: pnpm run conformance:check-generated
 
-      - name: Comparator self-tests, corpus integrity, capability mapping, signature gates
+      - name: Runtime, primitive conformance, falsification, corpus and signature tests
         run: pnpm test
 
       - name: Package packing and content verification

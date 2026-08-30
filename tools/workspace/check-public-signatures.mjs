@@ -4,8 +4,8 @@
  *
  * This is the check that makes the contract layer a contract. It answers, mechanically:
  *
- *  - is the exported surface exactly the frozen §24.1 list — nothing missing, nothing extra?
- *  - does the package export any *value*, i.e. does it claim runtime behaviour it does not have?
+ *  - are all 43 frozen §24.1 type names present, plus only Milestone 3A's authorized values?
+ *  - does every authorized runtime name have a real value side, with no placeholder surface?
  *  - is there an `any` anywhere in the declaration output?
  *  - has a `node:` import, a `Buffer` or a `NodeJS.*` type leaked into a package that must run on
  *    Deno, Bun, Workers and in browsers?
@@ -20,6 +20,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
   FROZEN_PUBLIC_TYPES,
+  MILESTONE_3A_ERROR_CLASSES,
+  MILESTONE_3A_RUNTIME_EXPORTS,
   MESSAGE_PACKAGE,
   auditDeclarations,
   createMessageProgram,
@@ -66,27 +68,33 @@ export function checkPublicSignatures() {
 
   const exports = readBarrelExports(ts, program);
   const exported = exports.map((e) => e.name).sort();
-  const frozen = [...FROZEN_PUBLIC_TYPES].sort();
+  const authorized = [...FROZEN_PUBLIC_TYPES, ...MILESTONE_3A_RUNTIME_EXPORTS].sort();
 
-  for (const name of frozen) {
+  for (const name of FROZEN_PUBLIC_TYPES) {
     if (!exported.includes(name)) problems.push(`missing public type: ${name} (frozen by §24.1)`);
   }
+  for (const name of MILESTONE_3A_RUNTIME_EXPORTS) {
+    if (!exported.includes(name)) problems.push(`missing Milestone 3A runtime export: ${name}`);
+  }
   for (const name of exported) {
-    if (!frozen.includes(name)) {
-      problems.push(`undocumented public export: ${name} is not in the frozen §24.1 list`);
+    if (!authorized.includes(name)) {
+      problems.push(`undocumented public export: ${name} is not authorized by §24.1 / Milestone 3A`);
     }
   }
 
-  // No runtime behaviour is implemented in this milestone, so nothing may be exported as a value.
   for (const e of exports) {
-    if (e.isValue) {
-      problems.push(
-        `${e.name} is exported as a value; this milestone authors type contracts only, and a ` +
-          "placeholder implementation would be a runtime lie",
-      );
+    const runtime = MILESTONE_3A_RUNTIME_EXPORTS.includes(e.name);
+    if (runtime && !e.isValue) problems.push(`${e.name} is authorized runtime API but has no value side`);
+    if (!runtime && e.isValue) problems.push(`${e.name} acquired an unauthorized runtime value side`);
+    if (FROZEN_PUBLIC_TYPES.includes(e.name) && !e.isType) {
+      problems.push(`${e.name} is a frozen public type but has no type side`);
+    }
+    if (MILESTONE_3A_ERROR_CLASSES.includes(e.name) && !e.isType) {
+      problems.push(`${e.name} is an error class but has no type side`);
     }
   }
-  notes.push(`${exported.length} public types exported, all type-only`);
+  notes.push(`${FROZEN_PUBLIC_TYPES.length} frozen public types retained`);
+  notes.push(`${MILESTONE_3A_RUNTIME_EXPORTS.length} authorized runtime exports, no others`);
 
   // ── frozen vocabularies ──────────────────────────────────────────────────────────────────────
   for (const [typeName, expected] of Object.entries(FROZEN_UNIONS)) {

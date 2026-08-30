@@ -2,7 +2,7 @@
   "name": "@mailphase/monorepo",
   "version": "0.0.0-bootstrap.0",
   "private": true,
-  "description": "Mailphase implementation monorepo — authority structure, package topology and the language-neutral conformance corpus. No runtime behaviour is implemented yet.",
+  "description": "Mailphase implementation monorepo — frozen authority, shared contracts, and narrow address and identity safety primitives.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,6 +18,7 @@
     "build:verify-determinism": "node tools/workspace/check-build-determinism.mjs",
     "typecheck": "pnpm --filter @mailphase/message run typecheck",
     "workspace:policy": "node tools/workspace/check-dependency-policy.mjs",
+    "runtime:portability": "node tools/workspace/check-runtime-portability.mjs",
     "signatures:verify": "node tools/workspace/check-public-signatures.mjs",
     "resolution:verify": "node tools/workspace/check-package-resolution.mjs",
     "conformance:validate": "node tools/conformance/validate-corpus.mjs",
@@ -25,8 +26,8 @@
     "conformance:check-generated": "node tools/conformance/generate-manifest.mjs --check",
     "conformance:compare": "node tools/conformance/compare.mjs",
     "pack:verify": "node tools/workspace/check-package-contents.mjs",
-    "test": "node --test tools/conformance/test/*.test.mjs tools/conformance/typescript/test/*.test.mjs tools/workspace/test/*.test.mjs",
-    "verify": "pnpm run workspace:policy && pnpm run typecheck && pnpm run build && pnpm run build:verify-determinism && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
+    "test": "node --test packages/message/test/runtime/*.test.mjs tools/conformance/test/*.test.mjs tools/conformance/typescript/test/*.test.mjs tools/workspace/test/*.test.mjs",
+    "verify": "pnpm run workspace:policy && pnpm run runtime:portability && pnpm run typecheck && pnpm run build && pnpm run build:verify-determinism && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
   },
   "devDependencies": {
     "typescript": "6.0.3"

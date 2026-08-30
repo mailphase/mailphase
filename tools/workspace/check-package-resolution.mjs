@@ -22,6 +22,10 @@ import { join } from "node:path";
 import { MESSAGE_PACKAGE, REPO_ROOT } from "./lib/typescript-surface.mjs";
 
 const require = createRequire(join(REPO_ROOT, "package.json"));
+const EXPECTED_RUNTIME_EXPORTS = [
+  "HeaderInjectionError", "InvalidAddressError", "MailphaseError", "MessageError",
+  "cidUrl", "contentId", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
+];
 
 function makeConsumer(type) {
   const dir = mkdtempSync(join(tmpdir(), `mailphase-consumer-${type}-`));
@@ -57,18 +61,21 @@ function checkRuntime(type, source, file) {
 function checkTypes(type, tsc) {
   const dir = makeConsumer(type);
   try {
-    // A type-only import plus a use of the type. If the exports map's `types` condition is wrong,
-    // this fails to resolve; if the declarations are wrong, it fails to compile.
+    // Both value and type imports must resolve through the declaration condition.
     writeFileSync(
       join(dir, "consumer.ts"),
       [
         'import type { SendResult, Capability, PreparedSubmission, Transport } from "@mailphase/message";',
+        'import { contentId, mailbox, InvalidAddressError } from "@mailphase/message";',
         "",
         "declare const result: SendResult;",
         "declare const submission: PreparedSubmission;",
         "declare const transport: Transport;",
         "export const caps: readonly Capability[] = submission.requires;",
         "export const sent = transport.submit(submission);",
+        'export const box = mailbox("dana@example.com", "Dana");',
+        'export const cid = contentId("logo@example.com");',
+        "export const addressCode: string = new InvalidAddressError().code;",
         "export function kind(): string {",
         "  switch (result.kind) {",
         '    case "accepted": return result.acceptedAt;',
@@ -122,22 +129,27 @@ export function verifyResolution() {
       "module",
       [
         'import * as mailphase from "@mailphase/message";',
-        "// The package exports types only, so the namespace is legitimately empty. What is being",
-        "// proved here is that the `import` condition resolves and the module loads.",
-        'console.log(JSON.stringify({ loaded: true, runtimeExports: Object.keys(mailphase) }));',
+        'const box = mailphase.parseMailbox("\\\"Doe, Dana\\\" <dana@example.com>");',
+        'const list = mailphase.parseMailboxList("dana@example.com, sam@example.com");',
+        'const cid = mailphase.contentId("a%b?c@example.com");',
+        "let code;",
+        'try { mailphase.envelopeMailbox("Dana <dana@example.com>"); } catch (error) { code = error.code; }',
+        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code }));',
         "",
       ].join("\n"),
       "consumer.mjs",
     );
     const parsed = JSON.parse(out);
-    if (!parsed.loaded) problems.push("ESM consumer did not load the package");
-    if (parsed.runtimeExports.length > 0) {
-      problems.push(
-        `ESM entry exports runtime values (${parsed.runtimeExports.join(", ")}); this milestone ` +
-          "authors type contracts only",
-      );
+    if (JSON.stringify(parsed.runtimeExports) !== JSON.stringify(EXPECTED_RUNTIME_EXPORTS)) {
+      problems.push(`ESM runtime export set is ${parsed.runtimeExports.join(", ")}`);
     }
-    notes.push("ESM  import resolved, 0 runtime exports (type-only package)");
+    if (parsed.box?.address !== "dana@example.com" || parsed.box?.name !== "Doe, Dana") {
+      problems.push("ESM address parser returned the wrong mailbox");
+    }
+    if (!parsed.listFrozen) problems.push("ESM mailbox list was not frozen");
+    if (parsed.cidUrl !== "cid:a%25b%3Fc@example.com") problems.push("ESM cidUrl behavior differed");
+    if (parsed.code !== "MP_INVALID_ADDRESS") problems.push("ESM error code behavior differed");
+    notes.push(`ESM  import resolved and exercised ${EXPECTED_RUNTIME_EXPORTS.length} runtime exports`);
   } catch (error) {
     problems.push(`ESM resolution failed: ${error.message.split("\n")[0]}`);
   }
@@ -148,17 +160,27 @@ export function verifyResolution() {
       "commonjs",
       [
         'const mailphase = require("@mailphase/message");',
-        'console.log(JSON.stringify({ loaded: true, runtimeExports: Object.keys(mailphase).filter((k) => k !== "__esModule") }));',
+        'const box = mailphase.parseMailbox("\\\"Doe, Dana\\\" <dana@example.com>");',
+        'const list = mailphase.parseMailboxList("dana@example.com, sam@example.com");',
+        'const cid = mailphase.contentId("a%b?c@example.com");',
+        "let code;",
+        'try { mailphase.envelopeMailbox("Dana <dana@example.com>"); } catch (error) { code = error.code; }',
+        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).filter((k) => k !== "__esModule").sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code }));',
         "",
       ].join("\n"),
       "consumer.cjs",
     );
     const parsed = JSON.parse(out);
-    if (!parsed.loaded) problems.push("CommonJS consumer did not load the package");
-    if (parsed.runtimeExports.length > 0) {
-      problems.push(`CJS entry exports runtime values (${parsed.runtimeExports.join(", ")})`);
+    if (JSON.stringify(parsed.runtimeExports) !== JSON.stringify(EXPECTED_RUNTIME_EXPORTS)) {
+      problems.push(`CJS runtime export set is ${parsed.runtimeExports.join(", ")}`);
     }
-    notes.push("CJS  require resolved, 0 runtime exports (type-only package)");
+    if (parsed.box?.address !== "dana@example.com" || parsed.box?.name !== "Doe, Dana") {
+      problems.push("CJS address parser returned the wrong mailbox");
+    }
+    if (!parsed.listFrozen) problems.push("CJS mailbox list was not frozen");
+    if (parsed.cidUrl !== "cid:a%25b%3Fc@example.com") problems.push("CJS cidUrl behavior differed");
+    if (parsed.code !== "MP_INVALID_ADDRESS") problems.push("CJS error code behavior differed");
+    notes.push(`CJS  require resolved and exercised ${EXPECTED_RUNTIME_EXPORTS.length} runtime exports`);
   } catch (error) {
     problems.push(`CommonJS resolution failed: ${error.message.split("\n")[0]}`);
   }

@@ -13,18 +13,23 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Contracts exist; runtime behaviour does not
+## Contracts and the first safety primitives exist
 
-**No Mailphase behaviour is implemented in this repository.** There is no `compose()`, no
-serializer, no envelope derivation, no address parsing, no SMTP client, no DKIM signer, no
-transport, no facade and no CLI.
+Milestone 3A adds the first narrow runtime layer to `@mailphase/message`: address constructors and
+readers, dependency-free internationalized-domain normalization, SMTPUTF8 requirement detection
+metadata, Content-ID helpers, runtime immutability, and the first stable programmer-error codes.
+There is still no `compose()`, `revise()`, serializer, envelope derivation, SMTP client, DKIM signer,
+transport, facade, or CLI.
 
-What does exist, as of milestone 2, is the **shared TypeScript contract layer**:
-`@mailphase/message` authors all 43 shared type names frozen in Product Doctrine §24.1, exported
-type-only, and nothing else. The distinctions the product is built on are now mechanical rather
-than documentary — `MessageInput` is not a `Message`, a transport cannot receive something it could
+The Milestone 2 **shared TypeScript contract layer** remains intact: all 43 shared type names frozen
+in Product Doctrine §24.1 are still present. The distinctions the product is built on remain
+mechanical — `MessageInput` is not a `Message`, a transport cannot receive something it could
 re-serialize, `CompletionUnknown` is a value rather than an exception, and `retryMayDuplicate` is
 not `retry`.
+
+`compose()` is specifically blocked by a contradiction between the doctrine's purity, context and
+Message-ID generation requirements. The conflict is recorded without a local workaround in
+`docs/implementation-decisions/0002-message-id-lifecycle-blocker.md`.
 
 That order is deliberate. An implementation that arrives before its authority ends up defining its
 own truth, and then the tests are written to agree with the code. So the authority came first — the
@@ -44,7 +49,7 @@ Authored conformance cases + goldens      conformance/v1/cases/, conformance/v1/
         ↓
 Public TypeScript contracts               packages/message/src/  (authored; others pending)
         ↓
-Runtime implementation                    (not yet present)
+Runtime implementation                    address and identity primitives only
 ```
 
 Each level answers to the one above it. Generated schemas, manifests, reports and documentation are
@@ -85,7 +90,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: compose, serialize, addresses, envelope, and the shared contract types. **The 43 shared types are authored; runtime behaviour is not.** Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: the 43 shared contracts plus address/identity safety primitives. Compose, serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -122,14 +127,15 @@ pnpm run verify
 | Step | Command | What it proves |
 |---|---|---|
 | Workspace policy | `pnpm run workspace:policy` | The seven packages exist with exactly the frozen dependency boundaries, in lockstep, with no cycles. |
+| Runtime portability | `pnpm run runtime:portability` | Package source has no Node built-in imports or Node-only globals. |
 | Typecheck | `pnpm run typecheck` | The contracts compile under `strict`, and the positive and negative type fixtures hold — every `@ts-expect-error` still errors. |
 | Build | `pnpm run build` | `@mailphase/message` emits declarations plus ESM and CommonJS entries. |
 | Build determinism | `pnpm run build:verify-determinism` | Two clean declaration builds have the same file set and byte-for-byte SHA-256 digests. |
-| Public signatures | `pnpm run signatures:verify` | Exactly the frozen 43 exports, all type-only; no `any`, no `node:`, no `Buffer`, no `NodeJS.*` in the declaration output; every public property readonly. |
-| Resolution | `pnpm run resolution:verify` | A real external consumer resolves the package as ESM, as CommonJS, and for types under both. |
+| Public signatures | `pnpm run signatures:verify` | The 43 frozen types plus only the ten authorized Milestone 3A runtime exports; no `any`, `node:`, `Buffer`, or `NodeJS.*` leaks. |
+| Resolution | `pnpm run resolution:verify` | Real external ESM and CommonJS consumers resolve and exercise equivalent runtime behavior; types resolve under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
-| Tests | `pnpm test` | The falsification self-tests and the schema, manifest and workspace tests. |
+| Tests | `pnpm test` | Address, IDNA, Content-ID, immutability, primitive conformance, falsification, schema, manifest and workspace tests. |
 | Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
 
 Individual commands:
@@ -141,6 +147,7 @@ pnpm run conformance:compare -- my-runner.observation.json
 pnpm run typecheck                 # contracts and type fixtures
 pnpm run build                     # @mailphase/message dist/{esm,cjs,types}
 pnpm run build:verify-determinism  # build twice and compare declaration bytes
+pnpm run runtime:portability       # reject Node-only runtime imports and globals
 ```
 
 No step writes to a committed file, and no step needs the network.

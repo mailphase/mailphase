@@ -32,6 +32,18 @@ export const FROZEN_PUBLIC_TYPES = Object.freeze([
   "Observer", "MailphaseEvent", "Warning", "TlsState",
 ]);
 
+/** Runtime values authorized by Milestone 3A, and no others. */
+export const MILESTONE_3A_RUNTIME_EXPORTS = Object.freeze([
+  "mailbox", "parseMailbox", "parseMailboxList", "envelopeMailbox",
+  "contentId", "cidUrl",
+  "MailphaseError", "MessageError", "InvalidAddressError", "HeaderInjectionError",
+]);
+
+/** Runtime classes have both a value side and a TypeScript type side. */
+export const MILESTONE_3A_ERROR_CLASSES = Object.freeze([
+  "MailphaseError", "MessageError", "InvalidAddressError", "HeaderInjectionError",
+]);
+
 /** Repo-relative when the file is inside the repository, absolute otherwise. */
 function displayPath(file) {
   const rel = relative(REPO_ROOT, file);
@@ -65,9 +77,8 @@ export function createMessageProgram(ts) {
 /**
  * The names the package barrel actually exports, and whether each has a value side.
  *
- * A public type contract may export types. It may not, at this milestone, export a *value*: there
- * is no runtime behaviour, and an exported function or constant would be a promise the package
- * cannot keep.
+ * Milestone 3A permits only its explicitly authorized runtime functions and error classes. All
+ * other names remain type-only.
  */
 export function readBarrelExports(ts, program) {
   const checker = program.getTypeChecker();

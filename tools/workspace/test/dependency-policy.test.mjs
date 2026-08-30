@@ -164,32 +164,28 @@ test("the packages that are still shells export nothing at all", () => {
   }
 });
 
-test("@mailphase/message exports type contracts and no runtime behaviour", () => {
-  // The compiler-backed form of this assertion — that every export is type-only and that the
-  // emitted JavaScript has no runtime exports at all — lives in `public-signatures.test.mjs` and
-  // `check-package-resolution.mjs`. What is checked here is the cheaper, complementary property:
-  // that no *implementation* has appeared in the sources.
+test("@mailphase/message implements only the Milestone 3A runtime boundary", () => {
+  // The compiler-backed exact export assertion lives in `public-signatures.test.mjs`; this is the
+  // complementary check that every later runtime API remains absent from the package barrel.
   const message = readWorkspace().find((p) => p.manifest.name === "@mailphase/message");
   const unimplemented = [
-    "compose", "revise", "mailbox", "parseMailbox", "parseMailboxList", "envelopeMailbox",
-    "contentId", "cidUrl", "serialize", "defaultContext", "deriveEnvelope", "envelope",
+    "compose", "revise", "serialize", "defaultContext", "deriveEnvelope", "envelope",
     "prepared", "assertAccepted", "describeResult", "isRetryable",
   ];
-  const files = readdirSync(join(message.path, "src")).filter((f) => f.endsWith(".ts"));
-  for (const file of files) {
-    const source = readFileSync(join(message.path, "src", file), "utf8");
-    assert.ok(
-      !/^export (const|function|class|let|var|default)\b/m.test(source),
-      `src/${file} exports a runtime value; this milestone authors type contracts only`,
-    );
-    for (const name of unimplemented) {
-      assert.ok(
-        !new RegExp(`^export (declare )?(async )?function ${name}\\b`, "m").test(source),
-        `src/${file} implements ${name}(), which belongs to a later milestone`,
-      );
-    }
+  const barrel = readFileSync(join(message.path, "src", "index.ts"), "utf8");
+  const publicNames = [...barrel.matchAll(/^export(?: type)? \{([^}]*)\}/gm)]
+    .flatMap((match) => match[1].split(","))
+    .map((name) => name.trim().split(/\s+as\s+/)[1] ?? name.trim().split(/\s+as\s+/)[0])
+    .filter(Boolean);
+  for (const name of unimplemented) {
+    assert.ok(!publicNames.includes(name), `${name}() belongs to a later milestone`);
   }
-  assert.ok(files.length >= 9, "the contract layer should be split across modules, not one file");
+  for (const name of [
+    "mailbox", "parseMailbox", "parseMailboxList", "envelopeMailbox", "contentId", "cidUrl",
+    "MailphaseError", "MessageError", "InvalidAddressError", "HeaderInjectionError",
+  ]) {
+    assert.ok(publicNames.includes(name), name);
+  }
 });
 
 test("no placeholder throws a not-implemented error anywhere in the workspace", () => {
@@ -197,11 +193,20 @@ test("no placeholder throws a not-implemented error anywhere in the workspace", 
   // that only checks whether an export exists.
   for (const { manifest, path } of readWorkspace()) {
     if (manifest.name === "@mailphase/conformance") continue;
-    for (const file of readdirSync(join(path, "src")).filter((f) => f.endsWith(".ts"))) {
-      const source = readFileSync(join(path, "src", file), "utf8");
+    const sourceFiles = [];
+    const walk = (directory) => {
+      for (const file of readdirSync(directory, { withFileTypes: true })) {
+        const full = join(directory, file.name);
+        if (file.isDirectory()) walk(full);
+        else if (file.name.endsWith(".ts")) sourceFiles.push(full);
+      }
+    };
+    walk(join(path, "src"));
+    for (const file of sourceFiles) {
+      const source = readFileSync(file, "utf8");
       assert.ok(
         !/not implemented|notImplemented|NOT_IMPLEMENTED/i.test(source),
-        `${manifest.name}/src/${file} contains a not-implemented placeholder`,
+        `${manifest.name}/${file} contains a not-implemented placeholder`,
       );
     }
   }

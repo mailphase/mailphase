@@ -13,6 +13,8 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   FROZEN_PUBLIC_TYPES,
+  MILESTONE_3A_ERROR_CLASSES,
+  MILESTONE_3A_RUNTIME_EXPORTS,
   auditDeclarations,
   createMessageProgram,
   loadTypeScript,
@@ -46,14 +48,22 @@ test("the committed public surface passes every gate", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the barrel exports exactly the 43 frozen §24.1 names, all type-only", () => {
+test("the barrel retains 43 frozen types plus only the Milestone 3A runtime names", () => {
   const program = createMessageProgram(ts);
   const exported = readBarrelExports(ts, program);
-  assert.equal(exported.length, 43);
-  assert.deepEqual(exported.map((e) => e.name).sort(), [...FROZEN_PUBLIC_TYPES].sort());
+  assert.equal(exported.length, FROZEN_PUBLIC_TYPES.length + MILESTONE_3A_RUNTIME_EXPORTS.length);
+  assert.deepEqual(
+    exported.map((e) => e.name).sort(),
+    [...FROZEN_PUBLIC_TYPES, ...MILESTONE_3A_RUNTIME_EXPORTS].sort(),
+  );
   for (const e of exported) {
-    assert.equal(e.isValue, false, `${e.name} must not have a value side in this milestone`);
-    assert.equal(e.isType, true, `${e.name} must be a type`);
+    if (FROZEN_PUBLIC_TYPES.includes(e.name)) {
+      assert.equal(e.isType, true, `${e.name} must remain a type`);
+      assert.equal(e.isValue, false, `${e.name} must remain type-only`);
+    } else {
+      assert.equal(e.isValue, true, `${e.name} must be real runtime API`);
+      assert.equal(e.isType, MILESTONE_3A_ERROR_CLASSES.includes(e.name));
+    }
   }
 });
 

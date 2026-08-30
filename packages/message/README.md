@@ -1,10 +1,9 @@
 # @mailphase/message
 
-> **Status: type contracts only.** This package exports the shared TypeScript vocabulary and
-> **no runtime behaviour**. There is no `compose()`, no serializer, no address parser, no envelope
-> derivation. Those arrive in later milestones. Nothing here throws "not implemented", because a
-> placeholder that throws is a runtime lie: it makes a package look implemented to anything that
-> only checks whether an export exists.
+> **Status: frozen contracts plus Milestone 3A safety primitives.** The narrow address constructors
+> and readers, Content-ID helpers, and their error foundation are real runtime behavior. There is
+> still no `compose()`, `revise()`, serializer, envelope derivation, transport, or placeholder for
+> any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
 first-party package depends on this one and on nothing else of ours, and this one depends on
@@ -14,6 +13,56 @@ It owns the shared types as well as the message model, including the `Transport`
 `RetryGuidance` and `TransportCapabilities` contracts. That is deliberate: it is what lets a
 third-party transport author take exactly one dependency, and it is why the root is named for the
 message rather than called `core`.
+
+## Runtime API now implemented
+
+The package currently implements exactly:
+
+```ts
+mailbox(address, name?)
+parseMailbox(input)
+parseMailboxList(input)
+envelopeMailbox(address)
+contentId(token)
+contentId.random()
+cidUrl(id)
+```
+
+Mailphase intentionally accepts a **narrower language than RFC 5322**. An addr-spec uses a dot-atom
+local-part by default. The reader accepts `local@domain`, `Display Name <local@domain>`, quoted
+display names, and comma-separated lists of those forms. Groups, comments, route syntax, address
+literals, folding, tolerant repair, leading `-`, CR, LF, and NUL are deliberately rejected.
+Quoted local-parts remain off in every public function above; the later message policy may enable
+them through the same internal grammar, but `compose()` does not exist yet.
+
+`HeaderMailbox` is not `EnvelopeMailbox`: the former may contain a display name, while the latter
+is only an `AddrSpec`. `envelopeMailbox("Dana <dana@example.com>")` fails instead of discarding
+`Dana`. `ReversePath` still includes `null` for SMTP `<>`, but envelope construction and derivation
+are not implemented in this milestone.
+
+Internationalized domains retain a validated Unicode U-label and ASCII A-label interpretation.
+A U-label domain alone therefore does **not** require SMTPUTF8. A non-ASCII local-part does, and
+the parser records that fact as internal metadata for the future message layer. Local-part case is
+preserved; domain case is canonicalized. The dependency-free IDNA2008 core and the conservative
+refusal of ContextJ/ContextO/right-to-left labels are documented in
+[implementation decision 0003](../../docs/implementation-decisions/0003-idna2008-web-platform-profile.md).
+
+`ContentId` stores one bare token. A future header writer will add `<...>`; `cidUrl()` adds `cid:`
+and RFC 2392 escaping. Wrapped tokens and already-prefixed `cid:` values are rejected so the same
+identity cannot enter through multiple representations. Random IDs use Web Crypto, never
+`node:crypto`.
+
+Invalid syntax throws `InvalidAddressError` with `MP_INVALID_ADDRESS`. CR/LF/NUL address injection
+throws `HeaderInjectionError` with `MP_HEADER_INJECTION`. Early rejection is defense in depth: the
+future serializer must still enforce the final emission-time invariant immediately before bytes.
+
+## Implementation blocker: Message-ID lifecycle
+
+`compose()` remains absent because the frozen doctrine simultaneously requires it to be pure and
+context-free, requires it to mint a random/time-derived Message-ID through a serialization context
+it does not receive, and requires two independent compositions to serialize identically. No local
+interpretation was invented. See
+[implementation decision 0002](../../docs/implementation-decisions/0002-message-id-lifecycle-blocker.md).
 
 ## The semantic boundaries this package exists to make mechanical
 
@@ -27,11 +76,12 @@ Four types, three arrows, and no shortcuts between them.
 | Type | What it is | Why it is not the next one |
 |---|---|---|
 | `MessageInput` | what a caller writes | un-validated, un-normalized, and ergonomic — addresses are strings |
-| `Message` | the composed, immutable, branded value | validated, normalized, deeply frozen, carrying its warnings and its **minted Message-ID** |
+| `Message` | the intended composed, immutable, branded value | runtime construction is blocked until the Message-ID lifecycle contradiction is resolved |
 | `SerializedMessage` | bytes, plus the tree that was built and what it requires | produced **once**, as a pure function of `(Message, SerializationContext)` |
 | `PreparedSubmission` | bytes plus envelope plus requirements | the only thing a transport ever sees |
 
-The last boundary is the load-bearing one. `PreparedSubmission` has **no `message` field**, so a
+These are contract boundaries; the three transformations are not implemented yet. The last
+boundary is the load-bearing one. `PreparedSubmission` has **no `message` field**, so a
 transport cannot re-serialize. That is not a style preference: re-serialization at submit time is
 how DKIM signatures get invalidated, and how two transports produce different bytes for one logical
 message. `compose → serialize (once) → sign → submit` is enforced by there being no other path.
@@ -123,18 +173,18 @@ That is enforced, not asserted. The package compiles with `types: []` and
 `lib: ["ES2022", "WebWorker"]`, so an ambient `@types/node` anywhere in the workspace cannot make
 `Buffer` or `process` compile here, and `document` is not available either. The declaration output
 is then audited with the TypeScript AST for `any`, for `node:` module specifiers, for `Buffer` and
-for `NodeJS.*` — see `tools/workspace/check-public-signatures.mjs`.
+for `NodeJS.*`. A second AST gate audits runtime sources for Node built-in imports and globals — see
+`tools/workspace/check-public-signatures.mjs` and `tools/workspace/check-runtime-portability.mjs`.
 
 Dual ESM + CJS ship through an `exports` map, and both are resolved from a real external consumer
 on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1, all type-only. Helper types
-exist inside the package where a shape would otherwise be repeated, but they are not re-exported
-and the `exports` map allows no deep import, so the public namespace is precisely the frozen one. A
-gate fails the build if a name goes missing, an extra one appears, or anything acquires a value
-side.
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the ten authorized runtime
+exports: six address/Content-ID values and four error classes. Internal parser, IDNA, Punycode,
+normalization and SMTPUTF8 metadata are not re-exported, and the `exports` map allows no package
+deep import. A compiler-backed gate fails if a name goes missing or an extra one appears.
 
 ## Authority
 
