@@ -1,0 +1,35 @@
+{
+  "name": "@mailphase/smtp",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "SMTP submission transport for Mailphase: TLS, SASL, pooling, per-phase timeouts and capability negotiation.",
+  "license": "MIT",
+  "author": "The Mailphase Authors",
+  "homepage": "https://github.com/mailphase/mailphase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git",
+    "directory": "packages/smtp"
+  },
+  "bugs": {
+    "url": "https://github.com/mailphase/mailphase/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@mailphase/message": "workspace:*"
+  },
+  "keywords": [
+    "mailphase",
+    "email",
+    "mime",
+    "smtp"
+  ]
+}

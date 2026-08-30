@@ -1,0 +1,36 @@
+{
+  "name": "mailphase",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "The Mailphase facade: re-exports @mailphase/message and @mailphase/smtp, provides createMailer, and ships the CLI.",
+  "license": "MIT",
+  "author": "The Mailphase Authors",
+  "homepage": "https://github.com/mailphase/mailphase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git",
+    "directory": "packages/mailphase"
+  },
+  "bugs": {
+    "url": "https://github.com/mailphase/mailphase/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@mailphase/message": "workspace:*",
+    "@mailphase/smtp": "workspace:*"
+  },
+  "keywords": [
+    "mailphase",
+    "email",
+    "mime",
+    "smtp"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@mailphase/message",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "Compose, serialize and address email — the Mailphase dependency root. Zero runtime dependencies, permanently.",
+  "license": "MIT",
+  "author": "The Mailphase Authors",
+  "homepage": "https://github.com/mailphase/mailphase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git",
+    "directory": "packages/message"
+  },
+  "bugs": {
+    "url": "https://github.com/mailphase/mailphase/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {},
+  "keywords": [
+    "mailphase",
+    "email",
+    "mime",
+    "smtp"
+  ]
+}

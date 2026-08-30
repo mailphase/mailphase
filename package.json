@@ -1,0 +1,26 @@
+{
+  "name": "@mailphase/monorepo",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "Mailphase implementation monorepo — authority structure, package topology and the language-neutral conformance corpus. No runtime behaviour is implemented yet.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "workspace:policy": "node tools/workspace/check-dependency-policy.mjs",
+    "conformance:validate": "node tools/conformance/validate-corpus.mjs",
+    "conformance:manifest": "node tools/conformance/generate-manifest.mjs",
+    "conformance:check-generated": "node tools/conformance/generate-manifest.mjs --check",
+    "conformance:compare": "node tools/conformance/compare.mjs",
+    "pack:verify": "node tools/workspace/check-package-contents.mjs",
+    "test": "node --test tools/conformance/test/*.test.mjs tools/workspace/test/*.test.mjs",
+    "verify": "pnpm run workspace:policy && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
+  }
+}

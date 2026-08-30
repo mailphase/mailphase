@@ -1,0 +1,40 @@
+{
+  "name": "@mailphase/conformance",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "The Mailphase conformance corpus as data: language-neutral JSON case specifications, JSON Schemas and .eml goldens. Contains no executable logic.",
+  "license": "MIT",
+  "author": "The Mailphase Authors",
+  "homepage": "https://github.com/mailphase/mailphase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git",
+    "directory": "packages/conformance"
+  },
+  "bugs": {
+    "url": "https://github.com/mailphase/mailphase/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "files": [
+    "corpus",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node scripts/stage-corpus.mjs",
+    "stage-corpus": "node scripts/stage-corpus.mjs"
+  },
+  "dependencies": {},
+  "keywords": [
+    "mailphase",
+    "conformance",
+    "corpus",
+    "email",
+    "mime",
+    "golden",
+    "data"
+  ]
+}

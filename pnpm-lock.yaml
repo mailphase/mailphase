@@ -1,0 +1,46 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .: {}
+
+  packages/conformance: {}
+
+  packages/dkim:
+    dependencies:
+      '@mailphase/message':
+        specifier: workspace:*
+        version: link:../message
+
+  packages/mailphase:
+    dependencies:
+      '@mailphase/message':
+        specifier: workspace:*
+        version: link:../message
+      '@mailphase/smtp':
+        specifier: workspace:*
+        version: link:../smtp
+
+  packages/message: {}
+
+  packages/resend:
+    dependencies:
+      '@mailphase/message':
+        specifier: workspace:*
+        version: link:../message
+
+  packages/smtp:
+    dependencies:
+      '@mailphase/message':
+        specifier: workspace:*
+        version: link:../message
+
+  packages/testing:
+    dependencies:
+      '@mailphase/message':
+        specifier: workspace:*
+        version: link:../message

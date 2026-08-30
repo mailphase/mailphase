@@ -1,0 +1,35 @@
+{
+  "name": "@mailphase/dkim",
+  "version": "0.0.0-bootstrap.0",
+  "private": true,
+  "description": "DKIM signer for Mailphase: relaxed/relaxed canonicalization, rsa-sha256 and ed25519-sha256, over already-serialized bytes.",
+  "license": "MIT",
+  "author": "The Mailphase Authors",
+  "homepage": "https://github.com/mailphase/mailphase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailphase/mailphase.git",
+    "directory": "packages/dkim"
+  },
+  "bugs": {
+    "url": "https://github.com/mailphase/mailphase/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@mailphase/message": "workspace:*"
+  },
+  "keywords": [
+    "mailphase",
+    "email",
+    "mime",
+    "smtp"
+  ]
+}
