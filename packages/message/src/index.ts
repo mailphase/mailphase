@@ -5,9 +5,10 @@
  * > reproduce exactly, and tells you what the server actually did with it — including when it
  * > cannot know.
  *
- * **The only runtime behaviour currently implemented is the narrow address and Content-ID safety
- * layer.** There is still no `compose()`, serializer or envelope derivation. Those arrive in later
- * milestones, and until they do this package deliberately ships no placeholder function.
+ * **Public runtime behaviour is limited to the narrow address/Content-ID safety layer and the
+ * authorized programmer-error classes.** An internal context-free validation kernel now supports
+ * future composition, but there is still no `compose()`, serializer or envelope derivation. Those
+ * arrive in later milestones, and until they do this package deliberately ships no placeholder.
  *
  * ## The four boundaries this file exists to make mechanical
  *
@@ -45,8 +46,9 @@
  * ## What is exported
  *
  * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID
- * and error runtime names authorized by Milestone 3A. Internal parser, IDNA and SMTPUTF8 metadata
- * are not re-exported, and the package `exports` map permits no deep package import.
+ * and error runtime names authorized by Milestones 3A–3B. Internal parsers, normalization,
+ * warning analysis, IDNA and SMTPUTF8 metadata are not re-exported, and the package `exports` map
+ * permits no deep package import.
  */
 
 export { envelopeMailbox, mailbox, parseMailbox, parseMailboxList } from "./address.js";

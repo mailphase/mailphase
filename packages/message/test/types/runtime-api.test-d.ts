@@ -1,8 +1,12 @@
 import {
+  EmptyMessageError,
   HeaderInjectionError,
   InvalidAddressError,
+  InvalidListUnsubscribeError,
   MailphaseError,
   MessageError,
+  OrphanedInlineError,
+  ReservedHeaderError,
   cidUrl,
   contentId,
   envelopeMailbox,
@@ -25,6 +29,10 @@ const hierarchy: Error[] = [
   new MessageError("probe", "PROBE_ONLY"),
   new InvalidAddressError(),
   new HeaderInjectionError(),
+  new ReservedHeaderError("Bcc", "bcc"),
+  new OrphanedInlineError(),
+  new EmptyMessageError(),
+  new InvalidListUnsubscribeError(),
 ];
 
 void header;

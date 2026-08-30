@@ -1,9 +1,10 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus Milestone 3A safety primitives.** The narrow address constructors
-> and readers, Content-ID helpers, and their error foundation are real runtime behavior. There is
-> still no `compose()`, `revise()`, serializer, envelope derivation, transport, or placeholder for
-> any of them.
+> **Status: frozen contracts plus the Milestones 3A–3B safety foundation.** The narrow public
+> address/Content-ID API and its programmer-error hierarchy are real runtime behavior. The
+> context-independent message validation and warning kernel is internal groundwork for future
+> composition, not a new public helper API. There is still no `compose()`, `revise()`, `Message`
+> construction, serializer, envelope derivation, transport, or placeholder for any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
 first-party package depends on this one and on nothing else of ours, and this one depends on
@@ -32,8 +33,8 @@ Mailphase intentionally accepts a **narrower language than RFC 5322**. An addr-s
 local-part by default. The reader accepts `local@domain`, `Display Name <local@domain>`, quoted
 display names, and comma-separated lists of those forms. Groups, comments, route syntax, address
 literals, folding, tolerant repair, leading `-`, CR, LF, and NUL are deliberately rejected.
-Quoted local-parts remain off in every public function above; the later message policy may enable
-them through the same internal grammar, but `compose()` does not exist yet.
+Quoted local-parts remain off in every public function above; the internal future-composition
+kernel can enable them through the same grammar, but `compose()` does not exist yet.
 
 `HeaderMailbox` is not `EnvelopeMailbox`: the former may contain a display name, while the latter
 is only an `AddrSpec`. `envelopeMailbox("Dana <dana@example.com>")` fails instead of discarding
@@ -56,6 +57,30 @@ Invalid syntax throws `InvalidAddressError` with `MP_INVALID_ADDRESS`. CR/LF/NUL
 throws `HeaderInjectionError` with `MP_HEADER_INJECTION`. Early rejection is defense in depth: the
 future serializer must still enforce the final emission-time invariant immediately before bytes.
 
+## Internal message-safety kernel now implemented
+
+The future `compose()` implementation now has one internal, context-independent path for:
+
+- enabling the frozen quoted-local-part subset through `allowQuotedLocalPart`, while every public
+  address function above retains the default-off policy;
+- validating custom field names and values, rejecting the frozen reserved-header set
+  case-insensitively, and validating structured `List-*` values including HTTPS-only one-click;
+- rejecting empty message shapes, inline resources without HTML, ambiguous `Source` objects,
+  invalid stream sizes, missing inline CIDs, unsafe filenames, and malformed explicit media types;
+- applying the calendar defaults `filename: "invite.ics"` and `attachCopy: true`; and
+- deterministically analyzing only `htmlWithoutText`, `inlineWithoutReference`,
+  `referenceWithoutInline`, `duplicateRecipient`, `attachmentWithoutFilename`,
+  `calendarWithoutText`, and `listUnsubscribeWithoutOneClick`.
+
+These validators and analyzers are deliberately not exported. They validate semantic structure but
+do not emit a header, read a file, invoke a stream factory, fetch a URL, infer a media type, build a
+MIME tree, or create a `Message`. CR/LF/NUL rejection remains defense in depth; the future byte
+writer must repeat the safety check at emission.
+
+The runtime error hierarchy now also includes `ReservedHeaderError` (`MP_RESERVED_HEADER`),
+`OrphanedInlineError` (`MP_ORPHANED_INLINE`), `EmptyMessageError` (`MP_EMPTY_MESSAGE`), and
+`InvalidListUnsubscribeError` (`MP_INVALID_LIST_UNSUBSCRIBE`).
+
 ## Implementation blocker: Message-ID lifecycle
 
 `compose()` remains absent because the frozen doctrine simultaneously requires it to be pure and
@@ -63,6 +88,18 @@ context-free, requires it to mint a random/time-derived Message-ID through a ser
 it does not receive, and requires two independent compositions to serialize identically. No local
 interpretation was invented. See
 [implementation decision 0002](../../docs/implementation-decisions/0002-message-id-lifecycle-blocker.md).
+
+Two other authority limits are preserved rather than guessed:
+
+- context-dependent warnings cannot be assigned to context-free `compose()` under the current
+  doctrine; see [implementation decision 0004](../../docs/implementation-decisions/0004-warning-lifecycle-blocker.md);
+- the frozen media-type extension table is absent from the supplied authority, so explicit media
+  types are preserved and syntax-checked while inference remains unimplemented; see
+  [implementation decision 0005](../../docs/implementation-decisions/0005-media-type-table-authority-gap.md).
+
+Together with the Message-ID blocker and the dependency-free IDNA profile in
+[implementation decision 0003](../../docs/implementation-decisions/0003-idna2008-web-platform-profile.md),
+these are the implementation decisions currently constraining the message layer.
 
 ## The semantic boundaries this package exists to make mechanical
 
@@ -181,10 +218,11 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the ten authorized runtime
-exports: six address/Content-ID values and four error classes. Internal parser, IDNA, Punycode,
-normalization and SMTPUTF8 metadata are not re-exported, and the `exports` map allows no package
-deep import. A compiler-backed gate fails if a name goes missing or an extra one appears.
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus fourteen authorized runtime
+exports: six address/Content-ID values and eight error classes. Internal parsers, IDNA, Punycode,
+normalizers, warning analysis and SMTPUTF8 metadata are not re-exported, and the `exports` map
+allows no package deep import. A compiler-backed gate fails if a name goes missing or an extra one
+appears.
 
 ## Authority
 

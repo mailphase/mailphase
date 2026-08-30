@@ -36,17 +36,17 @@ export const RESERVED_HEADER_NAMES = Object.freeze([
   "List-Unsubscribe", "List-Unsubscribe-Post",
 ]);
 
-export type NormalizedCustomHeader = Readonly<{
-  name: string;
-  lookupName: string;
-  value: NormalizedHeaderValue;
-}>;
+export type NormalizedCustomHeader = {
+  readonly name: string;
+  readonly lookupName: string;
+  readonly value: NormalizedHeaderValue;
+};
 
 export type NormalizedHeaderValue =
   | string
   | number
   | readonly string[]
-  | Readonly<{ kind: "date"; epochMilliseconds: number }>;
+  | { readonly kind: "date"; readonly epochMilliseconds: number };
 
 export function validateUnstructuredHeaderValue(field: string, value: unknown): string {
   if (typeof value !== "string") throw new TypeError(`${field} must be a string`);

@@ -44,6 +44,21 @@ export const MILESTONE_3A_ERROR_CLASSES = Object.freeze([
   "MailphaseError", "MessageError", "InvalidAddressError", "HeaderInjectionError",
 ]);
 
+/** The four additional §24.1 error classes whose runtime behavior Milestone 3B authorizes. */
+export const MILESTONE_3B_ERROR_CLASSES = Object.freeze([
+  "ReservedHeaderError", "OrphanedInlineError", "EmptyMessageError", "InvalidListUnsubscribeError",
+]);
+
+export const AUTHORIZED_RUNTIME_EXPORTS = Object.freeze([
+  ...MILESTONE_3A_RUNTIME_EXPORTS,
+  ...MILESTONE_3B_ERROR_CLASSES,
+]);
+
+export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
+  ...MILESTONE_3A_ERROR_CLASSES,
+  ...MILESTONE_3B_ERROR_CLASSES,
+]);
+
 /** Repo-relative when the file is inside the repository, absolute otherwise. */
 function displayPath(file) {
   const rel = relative(REPO_ROOT, file);
@@ -77,8 +92,8 @@ export function createMessageProgram(ts) {
 /**
  * The names the package barrel actually exports, and whether each has a value side.
  *
- * Milestone 3A permits only its explicitly authorized runtime functions and error classes. All
- * other names remain type-only.
+ * Milestones 3A–3B permit only their explicitly authorized runtime functions and error classes.
+ * All other names remain type-only.
  */
 export function readBarrelExports(ts, program) {
   const checker = program.getTypeChecker();

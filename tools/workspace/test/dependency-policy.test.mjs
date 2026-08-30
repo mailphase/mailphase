@@ -164,7 +164,7 @@ test("the packages that are still shells export nothing at all", () => {
   }
 });
 
-test("@mailphase/message implements only the Milestone 3A runtime boundary", () => {
+test("@mailphase/message implements only the Milestones 3A–3B public runtime boundary", () => {
   // The compiler-backed exact export assertion lives in `public-signatures.test.mjs`; this is the
   // complementary check that every later runtime API remains absent from the package barrel.
   const message = readWorkspace().find((p) => p.manifest.name === "@mailphase/message");
@@ -183,6 +183,8 @@ test("@mailphase/message implements only the Milestone 3A runtime boundary", () 
   for (const name of [
     "mailbox", "parseMailbox", "parseMailboxList", "envelopeMailbox", "contentId", "cidUrl",
     "MailphaseError", "MessageError", "InvalidAddressError", "HeaderInjectionError",
+    "ReservedHeaderError", "OrphanedInlineError", "EmptyMessageError",
+    "InvalidListUnsubscribeError",
   ]) {
     assert.ok(publicNames.includes(name), name);
   }

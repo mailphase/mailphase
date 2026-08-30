@@ -10,32 +10,32 @@ const CALENDAR_METHODS = new Set([
 ]);
 
 export type NormalizedSource =
-  | Readonly<{ kind: "bytes"; readonly bytes: Uint8Array }>
-  | Readonly<{ kind: "text"; readonly text: string; readonly charset: "utf-8" }>
-  | Readonly<{ kind: "file"; readonly file: string }>
-  | Readonly<{ kind: "stream"; readonly stream: () => ReadableStream<Uint8Array>; readonly size?: number }>;
+  | { readonly kind: "bytes"; readonly bytes: Uint8Array }
+  | { readonly kind: "text"; readonly text: string; readonly charset: "utf-8" }
+  | { readonly kind: "file"; readonly file: string }
+  | { readonly kind: "stream"; readonly stream: () => ReadableStream<Uint8Array>; readonly size?: number };
 
-export type NormalizedAttachment = Readonly<{
-  source: NormalizedSource;
-  filename?: string;
-  mediaType?: string;
-  disposition: "attachment" | "inline";
-  description?: string;
-}>;
+export type NormalizedAttachment = {
+  readonly source: NormalizedSource;
+  readonly filename?: string;
+  readonly mediaType?: string;
+  readonly disposition: "attachment" | "inline";
+  readonly description?: string;
+};
 
-export type NormalizedInlineResource = Readonly<{
-  source: NormalizedSource;
-  cid: ContentId;
-  mediaType?: string;
-  filename?: string;
-}>;
+export type NormalizedInlineResource = {
+  readonly source: NormalizedSource;
+  readonly cid: ContentId;
+  readonly mediaType?: string;
+  readonly filename?: string;
+};
 
-export type NormalizedCalendarPart = Readonly<{
-  method: CalendarPart["method"];
-  content: string;
-  filename: string;
-  attachCopy: boolean;
-}>;
+export type NormalizedCalendarPart = {
+  readonly method: CalendarPart["method"];
+  readonly content: string;
+  readonly filename: string;
+  readonly attachCopy: boolean;
+};
 
 function safeOptionalString(value: unknown, field: string): string | undefined {
   if (value === undefined) return undefined;

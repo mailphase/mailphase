@@ -2,7 +2,7 @@
   "name": "@mailphase/monorepo",
   "version": "0.0.0-bootstrap.0",
   "private": true,
-  "description": "Mailphase implementation monorepo — frozen authority, shared contracts, and narrow address and identity safety primitives.",
+  "description": "Mailphase implementation monorepo — frozen authority, shared contracts, and the message safety foundation.",
   "license": "MIT",
   "repository": {
     "type": "git",

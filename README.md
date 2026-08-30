@@ -13,13 +13,16 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Contracts and the first safety primitives exist
+## Contracts and the message-safety foundation exist
 
-Milestone 3A adds the first narrow runtime layer to `@mailphase/message`: address constructors and
-readers, dependency-free internationalized-domain normalization, SMTPUTF8 requirement detection
-metadata, Content-ID helpers, runtime immutability, and the first stable programmer-error codes.
-There is still no `compose()`, `revise()`, serializer, envelope derivation, SMTP client, DKIM signer,
-transport, facade, or CLI.
+Milestones 3A–3B establish the narrow public address/identity runtime and the internal,
+context-independent message-safety kernel in `@mailphase/message`: address constructors and readers,
+dependency-free internationalized-domain normalization, SMTPUTF8 requirement metadata, Content-ID
+helpers, quoted-local policy support, custom-header and structured `List-*` validation, body and
+content-source structural validation, calendar normalization, deterministic warning analysis, and
+stable programmer-error codes. There is still no `compose()`, `revise()`, `Message` construction,
+serializer, media-type inference, envelope derivation, SMTP client, DKIM signer, transport, facade,
+or CLI.
 
 The Milestone 2 **shared TypeScript contract layer** remains intact: all 43 shared type names frozen
 in Product Doctrine §24.1 are still present. The distinctions the product is built on remain
@@ -29,7 +32,15 @@ not `retry`.
 
 `compose()` is specifically blocked by a contradiction between the doctrine's purity, context and
 Message-ID generation requirements. The conflict is recorded without a local workaround in
-`docs/implementation-decisions/0002-message-id-lifecycle-blocker.md`.
+[implementation decision 0002](docs/implementation-decisions/0002-message-id-lifecycle-blocker.md).
+
+Context-dependent warning ownership is separately blocked by
+[implementation decision 0004](docs/implementation-decisions/0004-warning-lifecycle-blocker.md),
+and the missing frozen media-type extension table is recorded in
+[implementation decision 0005](docs/implementation-decisions/0005-media-type-table-authority-gap.md).
+The dependency-free IDNA behavior is recorded in
+[implementation decision 0003](docs/implementation-decisions/0003-idna2008-web-platform-profile.md).
+None of those gaps is filled with host state, current registry data, or a local lifecycle invention.
 
 That order is deliberate. An implementation that arrives before its authority ends up defining its
 own truth, and then the tests are written to agree with the code. So the authority came first — the
@@ -49,7 +60,7 @@ Authored conformance cases + goldens      conformance/v1/cases/, conformance/v1/
         ↓
 Public TypeScript contracts               packages/message/src/  (authored; others pending)
         ↓
-Runtime implementation                    address and identity primitives only
+Runtime implementation                    address/identity API + internal message-safety kernel
 ```
 
 Each level answers to the one above it. Generated schemas, manifests, reports and documentation are
@@ -90,7 +101,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: the 43 shared contracts plus address/identity safety primitives. Compose, serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity primitives, and an internal context-free safety kernel. Compose, serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -131,11 +142,11 @@ pnpm run verify
 | Typecheck | `pnpm run typecheck` | The contracts compile under `strict`, and the positive and negative type fixtures hold — every `@ts-expect-error` still errors. |
 | Build | `pnpm run build` | `@mailphase/message` emits declarations plus ESM and CommonJS entries. |
 | Build determinism | `pnpm run build:verify-determinism` | Two clean declaration builds have the same file set and byte-for-byte SHA-256 digests. |
-| Public signatures | `pnpm run signatures:verify` | The 43 frozen types plus only the ten authorized Milestone 3A runtime exports; no `any`, `node:`, `Buffer`, or `NodeJS.*` leaks. |
+| Public signatures | `pnpm run signatures:verify` | The 43 frozen types plus only the fourteen authorized Milestones 3A–3B runtime exports; no `any`, `node:`, `Buffer`, or `NodeJS.*` leaks. |
 | Resolution | `pnpm run resolution:verify` | Real external ESM and CommonJS consumers resolve and exercise equivalent runtime behavior; types resolve under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
-| Tests | `pnpm test` | Address, IDNA, Content-ID, immutability, primitive conformance, falsification, schema, manifest and workspace tests. |
+| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, adversarial, immutability, primitive conformance, falsification, schema, manifest and workspace tests. |
 | Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
 
 Individual commands:

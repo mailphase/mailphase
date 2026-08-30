@@ -12,9 +12,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  AUTHORIZED_ERROR_CLASSES,
+  AUTHORIZED_RUNTIME_EXPORTS,
   FROZEN_PUBLIC_TYPES,
-  MILESTONE_3A_ERROR_CLASSES,
-  MILESTONE_3A_RUNTIME_EXPORTS,
   auditDeclarations,
   createMessageProgram,
   loadTypeScript,
@@ -48,13 +48,13 @@ test("the committed public surface passes every gate", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the barrel retains 43 frozen types plus only the Milestone 3A runtime names", () => {
+test("the barrel retains 43 frozen types plus only the Milestones 3A–3B runtime names", () => {
   const program = createMessageProgram(ts);
   const exported = readBarrelExports(ts, program);
-  assert.equal(exported.length, FROZEN_PUBLIC_TYPES.length + MILESTONE_3A_RUNTIME_EXPORTS.length);
+  assert.equal(exported.length, FROZEN_PUBLIC_TYPES.length + AUTHORIZED_RUNTIME_EXPORTS.length);
   assert.deepEqual(
     exported.map((e) => e.name).sort(),
-    [...FROZEN_PUBLIC_TYPES, ...MILESTONE_3A_RUNTIME_EXPORTS].sort(),
+    [...FROZEN_PUBLIC_TYPES, ...AUTHORIZED_RUNTIME_EXPORTS].sort(),
   );
   for (const e of exported) {
     if (FROZEN_PUBLIC_TYPES.includes(e.name)) {
@@ -62,7 +62,7 @@ test("the barrel retains 43 frozen types plus only the Milestone 3A runtime name
       assert.equal(e.isValue, false, `${e.name} must remain type-only`);
     } else {
       assert.equal(e.isValue, true, `${e.name} must be real runtime API`);
-      assert.equal(e.isType, MILESTONE_3A_ERROR_CLASSES.includes(e.name));
+      assert.equal(e.isType, AUTHORIZED_ERROR_CLASSES.includes(e.name));
     }
   }
 });

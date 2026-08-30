@@ -22,31 +22,31 @@ import {
 import { isHttpsUrl, normalizeListHeaders, type NormalizedListHeaders } from "./list-validation.js";
 import { assertExactKeys, expectRecord } from "./safety.js";
 
-export type NormalizedMessageKernel = Readonly<{
-  from: HeaderMailbox;
-  sender?: HeaderMailbox;
-  replyTo: readonly HeaderMailbox[];
-  to: readonly HeaderMailbox[];
-  cc: readonly HeaderMailbox[];
-  bcc: readonly HeaderMailbox[];
-  subject?: string;
-  text?: string;
-  html?: string;
-  calendar?: NormalizedCalendarPart;
-  attachments: readonly NormalizedAttachment[];
-  inline: readonly NormalizedInlineResource[];
-  headers: readonly NormalizedCustomHeader[];
-  list?: NormalizedListHeaders;
-  warnings: readonly Warning[];
-  allowQuotedLocalPart: boolean;
-}>;
+export type NormalizedMessageKernel = {
+  readonly from: HeaderMailbox;
+  readonly sender?: HeaderMailbox;
+  readonly replyTo: readonly HeaderMailbox[];
+  readonly to: readonly HeaderMailbox[];
+  readonly cc: readonly HeaderMailbox[];
+  readonly bcc: readonly HeaderMailbox[];
+  readonly subject?: string;
+  readonly text?: string;
+  readonly html?: string;
+  readonly calendar?: NormalizedCalendarPart;
+  readonly attachments: readonly NormalizedAttachment[];
+  readonly inline: readonly NormalizedInlineResource[];
+  readonly headers: readonly NormalizedCustomHeader[];
+  readonly list?: NormalizedListHeaders;
+  readonly warnings: readonly Warning[];
+  readonly allowQuotedLocalPart: boolean;
+};
 
-export type BodyShape = Readonly<{
-  hasText: boolean;
-  hasHtml: boolean;
-  hasCalendar: boolean;
-  hasAttachments: boolean;
-}>;
+export type BodyShape = {
+  readonly hasText: boolean;
+  readonly hasHtml: boolean;
+  readonly hasCalendar: boolean;
+  readonly hasAttachments: boolean;
+};
 
 function normalizeMailboxInput(value: unknown, options: AddressParserOptions, field: string): HeaderMailbox {
   if (typeof value === "string") return readHeaderMailbox(value, options);
@@ -88,13 +88,13 @@ function normalizeArray<T>(
   return Object.freeze(value.map(normalize));
 }
 
-export function validateBodyShape(input: Readonly<{
-  text: string | undefined;
-  html: string | undefined;
-  calendar: NormalizedCalendarPart | undefined;
-  attachments: readonly NormalizedAttachment[];
-  inline: readonly NormalizedInlineResource[];
-}>): BodyShape {
+export function validateBodyShape(input: {
+  readonly text: string | undefined;
+  readonly html: string | undefined;
+  readonly calendar: NormalizedCalendarPart | undefined;
+  readonly attachments: readonly NormalizedAttachment[];
+  readonly inline: readonly NormalizedInlineResource[];
+}): BodyShape {
   const hasText = input.text !== undefined;
   const hasHtml = input.html !== undefined;
   const hasCalendar = input.calendar !== undefined;
@@ -146,17 +146,17 @@ function warning(code: Warning["code"]): Warning {
   return Object.freeze({ code });
 }
 
-export function analyzeContextIndependentWarnings(input: Readonly<{
-  text: string | undefined;
-  html: string | undefined;
-  calendar: NormalizedCalendarPart | undefined;
-  attachments: readonly NormalizedAttachment[];
-  inline: readonly NormalizedInlineResource[];
-  to: readonly HeaderMailbox[];
-  cc: readonly HeaderMailbox[];
-  bcc: readonly HeaderMailbox[];
-  list: NormalizedListHeaders | undefined;
-}>): readonly Warning[] {
+export function analyzeContextIndependentWarnings(input: {
+  readonly text: string | undefined;
+  readonly html: string | undefined;
+  readonly calendar: NormalizedCalendarPart | undefined;
+  readonly attachments: readonly NormalizedAttachment[];
+  readonly inline: readonly NormalizedInlineResource[];
+  readonly to: readonly HeaderMailbox[];
+  readonly cc: readonly HeaderMailbox[];
+  readonly bcc: readonly HeaderMailbox[];
+  readonly list: NormalizedListHeaders | undefined;
+}): readonly Warning[] {
   const warnings: Warning[] = [];
   const references = cidReferences(input.html);
   const declared = new Set(input.inline.map((resource) => resource.cid as string));

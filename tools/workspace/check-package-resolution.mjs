@@ -19,13 +19,14 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, existsSync 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MESSAGE_PACKAGE, REPO_ROOT } from "./lib/typescript-surface.mjs";
+import {
+  AUTHORIZED_RUNTIME_EXPORTS,
+  MESSAGE_PACKAGE,
+  REPO_ROOT,
+} from "./lib/typescript-surface.mjs";
 
 const require = createRequire(join(REPO_ROOT, "package.json"));
-const EXPECTED_RUNTIME_EXPORTS = [
-  "HeaderInjectionError", "InvalidAddressError", "MailphaseError", "MessageError",
-  "cidUrl", "contentId", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
-];
+const EXPECTED_RUNTIME_EXPORTS = [...AUTHORIZED_RUNTIME_EXPORTS].sort();
 
 function makeConsumer(type) {
   const dir = mkdtempSync(join(tmpdir(), `mailphase-consumer-${type}-`));
@@ -66,7 +67,7 @@ function checkTypes(type, tsc) {
       join(dir, "consumer.ts"),
       [
         'import type { SendResult, Capability, PreparedSubmission, Transport } from "@mailphase/message";',
-        'import { contentId, mailbox, InvalidAddressError } from "@mailphase/message";',
+        'import { contentId, mailbox, InvalidAddressError, ReservedHeaderError } from "@mailphase/message";',
         "",
         "declare const result: SendResult;",
         "declare const submission: PreparedSubmission;",
@@ -76,6 +77,7 @@ function checkTypes(type, tsc) {
         'export const box = mailbox("dana@example.com", "Dana");',
         'export const cid = contentId("logo@example.com");',
         "export const addressCode: string = new InvalidAddressError().code;",
+        'export const reservedCode: string = new ReservedHeaderError("Bcc", "bcc").code;',
         "export function kind(): string {",
         "  switch (result.kind) {",
         '    case "accepted": return result.acceptedAt;',

@@ -91,7 +91,7 @@ jobs:
       - name: Generated artifacts reproduce with no diff
         run: pnpm run conformance:check-generated
 
-      - name: Runtime, primitive conformance, falsification, corpus and signature tests
+      - name: Address, message-safety, primitive conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification
