@@ -4,17 +4,24 @@ The Product Doctrine is frozen and this milestone treats it as authority. Materi
 70-case catalog into concrete bytes exercised the doctrine far harder than reading it does, and it
 surfaced places where the authority disagrees with itself or does not say enough.
 
-**None of these is resolved here.** Resolving a contradiction in the product doctrine is a product
-decision, and this milestone has no mandate to make one. Each is recorded with its exact citations,
-the readings it admits, what the corpus did to avoid depending on it where that was possible, and
-what must happen before the question can be closed.
+**None of these was resolved when the corpus was authored.** Resolving a contradiction in the
+product doctrine is a product decision, and the milestone that found them had no mandate to make
+one. Each is recorded with its exact citations, the readings it admits, what the corpus did to
+avoid depending on it where that was possible, and what must happen before the question can be
+closed.
 
-Cases that depend on an unresolved entry name it in their `unresolved` field, which
-`tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable.
+Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
+that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other seven
+stand exactly as first written.
+
+Cases that depend on an entry name it in their `unresolved` field, which
+`tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable, and it
+stays on the case after the entry is resolved, because the reason the corpus reads the way it does
+is what a future reader needs.
 
 | ID | Kind | Blocks | Cases affected |
 |---|---|---|---|
-| `CONTRADICTION-001` | Doctrine contradicts doctrine | the `Capability` TypeScript type | `uni.06`, `cte.06`, `eai.02`, `eai.03` |
+| `CONTRADICTION-001` | Doctrine contradicts doctrine | **RESOLVED 2026-08-30** — see below | `uni.06`, `cte.06`, `eai.02`, `eai.03` |
 | `CONTRADICTION-002` | Doctrine contradicts doctrine | the ASCII-fallback derivation | none (avoided by fixture choice) |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
@@ -26,6 +33,15 @@ Cases that depend on an unresolved entry name it in their `unresolved` field, wh
 ---
 
 ## CONTRADICTION-001 — the capability tokens are spelled two different ways
+
+**Status: RESOLVED 2026-08-30**, as an implementation-governance decision. Neither authority was
+rewritten. The full original record follows unchanged, because the reasoning that surfaced the
+contradiction is worth as much as the decision that closed it; the resolution is the last
+subsection.
+
+---
+
+### The original record, Milestone 1 (unchanged)
 
 **Status: OPEN. Must be closed before `@mailphase/message`'s `Capability` type is authored.**
 
@@ -63,6 +79,49 @@ its members. That is a public-contract question, and this milestone authors no p
 Whoever authors it must either reconcile §20.1 with §6.2/§7.5/§9.3/§9.4, or define an explicit
 mapping between corpus tokens and language identifiers — and if the latter, the mapping belongs in
 the corpus so that every language implements the same one.
+
+### RESOLVED — 2026-08-30
+
+**The decision.** Both spellings are correct, each in its own domain, and neither authority moves.
+
+- The **TypeScript** public API uses the §20.1 union exactly:
+  `"rawMime" | "customEnvelope" | "bccWithoutHeader" | "smtpUtf8" | "eightBitMime" | "dsn" |
+  "idempotencyKeys" | "scheduledSend"`. That is what `@mailphase/message` exports and what
+  application code writes.
+- The **language-neutral corpus** keeps `SMTPUTF8` and `8BITMIME`, because those are the SMTP
+  extension keywords registered by RFC 6531 and RFC 6152 — the protocol's own names — and a corpus
+  that a Rust or Python implementation must read has no business carrying one language's naming
+  convention.
+- An explicit, exhaustive mapping between them lives in
+  `tools/conformance/typescript/capability-map.mjs`. Six of the eight capabilities are spelled
+  identically; exactly two differ, and the mapping is injective in both directions.
+
+**Why this is governance and not a product change.** Nothing about what Mailphase *does* changed.
+No case expectation changed, no golden changed, and no sentence of the Product Doctrine was
+rewritten — including its protocol examples in §6.2, §7.5, §9.3 and §9.4, which continue to say
+`SMTPUTF8`. What changed is that the repository now states, in one place, which representation
+belongs in which domain, so that neither can silently drift into the other.
+
+**What enforces it.** `tools/conformance/typescript/test/capability-map.test.mjs` asserts that the
+mapping round-trips, that it is exhaustive against the *compiled* `Capability` union rather than
+against source text, that every capability symbol appearing anywhere in the frozen 70 cases maps,
+that `uni.06`, `cte.06`, `eai.02` and `eai.03` keep their meaning under it, and that the corpus was
+not camelCased. `tools/workspace/check-public-signatures.mjs` fails if a member is added to the
+union without a mapping entry.
+
+**Why the four cases keep their `unresolved` marker.** The marker records *why the corpus spells
+these two capabilities the way it does*. That reason did not evaporate when TypeScript made its
+own choice — it is exactly what a future reader needs in order to understand the mapping, and a
+future non-TypeScript implementation will meet the same question. The marker now points at a
+resolved entry rather than an open one, and `validate-corpus.mjs` continues to report it on every
+run.
+
+**Rationale, recorded in full:** `docs/implementation-decisions/0001-capability-representation.md`.
+
+**What is still open.** Nothing, for this entry. Note that this resolution closes only the
+representation question. It says nothing about the seven other entries in this file, and
+`CORPUS-AMBIGUITY-001`, `-002`, `-004`, `-005`, `CORPUS-GAP-001`, `-002` and `CONTRADICTION-002`
+remain exactly as recorded.
 
 ---
 
