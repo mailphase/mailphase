@@ -32,12 +32,29 @@ test("error names, codes and prototype chains survive both builds", () => {
     assert.ok(injection instanceof runtime.MailphaseError);
     assert.ok(injection instanceof runtime.MessageError);
     assert.ok(injection instanceof runtime.HeaderInjectionError);
+
+    for (const [Constructor, code, args] of [
+      [runtime.ReservedHeaderError, "MP_RESERVED_HEADER", ["Bcc", "bcc"]],
+      [runtime.OrphanedInlineError, "MP_ORPHANED_INLINE", []],
+      [runtime.EmptyMessageError, "MP_EMPTY_MESSAGE", []],
+      [runtime.InvalidListUnsubscribeError, "MP_INVALID_LIST_UNSUBSCRIBE", []],
+    ]) {
+      const error = new Constructor(...args);
+      assert.equal(error.name, Constructor.name);
+      assert.equal(error.code, code);
+      assert.ok(error instanceof Error);
+      assert.ok(error instanceof runtime.MailphaseError);
+      assert.ok(error instanceof runtime.MessageError);
+      assert.ok(error instanceof Constructor);
+    }
   }
 });
 
 test("ESM and CommonJS expose the same authorized runtime surface and behavior", () => {
   const expected = [
-    "HeaderInjectionError", "InvalidAddressError", "MailphaseError", "MessageError",
+    "EmptyMessageError", "HeaderInjectionError", "InvalidAddressError",
+    "InvalidListUnsubscribeError", "MailphaseError", "MessageError",
+    "OrphanedInlineError", "ReservedHeaderError",
     "cidUrl", "contentId", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
   ];
   assert.deepEqual(Object.keys(esm).sort(), expected);

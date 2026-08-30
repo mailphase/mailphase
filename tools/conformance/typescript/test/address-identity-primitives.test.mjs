@@ -9,9 +9,9 @@ import {
 const corpus = loadCorpus();
 const byId = new Map(corpus.cases.map((testCase) => [testCase.id, testCase]));
 
-test("the adapter exercises exactly the Milestone 3A primitive case set", () => {
+test("the adapter exercises exactly the address/identity primitive case set", () => {
   assert.deepEqual(ADDRESS_IDENTITY_PRIMITIVE_CASE_IDS, [
-    "addr.01", "addr.02", "addr.03", "addr.05", "addr.06",
+    "addr.01", "addr.02", "addr.03", "addr.04", "addr.05", "addr.06",
     "inj.01", "uni.05", "uni.06", "eai.01", "eai.02", "eai.03",
     "cid.01", "cid.02",
   ]);
@@ -28,7 +28,7 @@ test("address rejections preserve the corpus's frozen machine error codes", () =
 });
 
 test("accepted address prerequisites normalize without claiming serialized conformance", () => {
-  for (const id of ["addr.01", "addr.02"]) {
+  for (const id of ["addr.01", "addr.02", "addr.04"]) {
     const observation = exerciseAddressIdentityPrimitive(byId.get(id));
     assert.equal(observation.primitive.outcome, "success", id);
     assert.equal(observation.phase, "addressIdentityPrimitive");
@@ -64,12 +64,11 @@ test("Content-ID prerequisites preserve bare-token and percent-escaping semantic
   assert.equal(escaped.fullCaseStatus, "notEvaluated");
 });
 
-test("addr.04 remains outside the public primitive adapter until compose carries the policy", () => {
-  assert.equal(ADDRESS_IDENTITY_PRIMITIVE_CASE_IDS.includes("addr.04"), false);
-  assert.throws(
-    () => exerciseAddressIdentityPrimitive(byId.get("addr.04")),
-    /no Milestone 3A primitive adapter/,
-  );
+test("addr.04 uses the internal policy while public readers retain their default", () => {
+  const observation = exerciseAddressIdentityPrimitive(byId.get("addr.04"));
+  assert.equal(observation.primitive.outcome, "success");
+  assert.equal(observation.primitive.value.address, '\"weird name\"@example.com');
+  assert.equal(observation.fullCaseStatus, "notEvaluated");
 });
 
 test("no primitive observation falsely claims a whole authored serialize case passed", () => {

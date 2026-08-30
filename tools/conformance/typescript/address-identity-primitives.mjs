@@ -1,5 +1,5 @@
 /**
- * Primitive-phase adapter for Milestone 3A.
+ * Primitive-phase adapter for the address and identity kernel.
  *
  * The authored cases remain whole-message `serialize` cases. This adapter does not relabel them as
  * conforming: it exercises only the address/identity prerequisite now implemented and always
@@ -16,7 +16,7 @@ import { normalizeAddrSpec } from "../../../packages/message/dist/esm/internal/a
 import { toCorpusSymbols } from "./capability-map.mjs";
 
 export const ADDRESS_IDENTITY_PRIMITIVE_CASE_IDS = Object.freeze([
-  "addr.01", "addr.02", "addr.03", "addr.05", "addr.06",
+  "addr.01", "addr.02", "addr.03", "addr.04", "addr.05", "addr.06",
   "inj.01", "uni.05", "uni.06", "eai.01", "eai.02", "eai.03",
   "cid.01", "cid.02",
 ]);
@@ -84,7 +84,7 @@ function contentIdEvidence(testCase) {
 /** Exercise only the primitive phase of one applicable authored case. */
 export function exerciseAddressIdentityPrimitive(testCase) {
   if (!ADDRESS_IDENTITY_PRIMITIVE_CASE_IDS.includes(testCase.id)) {
-    throw new Error(`${testCase.id}: no Milestone 3A primitive adapter`);
+    throw new Error(`${testCase.id}: no address/identity primitive adapter`);
   }
 
   let evidence;
@@ -100,6 +100,7 @@ export function exerciseAddressIdentityPrimitive(testCase) {
     case "addr.06":
       evidence = caught(() => parseMailbox(rawRecipient(testCase)));
       break;
+    case "addr.04":
     case "addr.05":
       evidence = caught(() =>
         normalizeAddrSpec(rawRecipient(testCase), { allowQuotedLocalPart: true }),
