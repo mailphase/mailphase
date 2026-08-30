@@ -5,10 +5,9 @@
  * > reproduce exactly, and tells you what the server actually did with it — including when it
  * > cannot know.
  *
- * **This package currently exports types and nothing else.** No runtime behaviour is implemented:
- * there is no `compose()`, no serializer, no envelope derivation, no address parsing. Those arrive
- * in later milestones, and until they do this package deliberately ships no function that would
- * have to lie about what it does.
+ * **The only runtime behaviour currently implemented is the narrow address and Content-ID safety
+ * layer.** There is still no `compose()`, serializer or envelope derivation. Those arrive in later
+ * milestones, and until they do this package deliberately ships no placeholder function.
  *
  * ## The four boundaries this file exists to make mechanical
  *
@@ -45,11 +44,14 @@
  *
  * ## What is exported
  *
- * Exactly the 43 shared type names frozen in Product Doctrine §24.1, and nothing else. Helper
- * types exist inside the package where a shape would otherwise be repeated, but they are not
- * re-exported here and the package's `exports` map allows no deep import, so the public namespace
- * is precisely the frozen one.
+ * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID
+ * and error runtime names authorized by Milestone 3A. Internal parser, IDNA and SMTPUTF8 metadata
+ * are not re-exported, and the package `exports` map permits no deep package import.
  */
+
+export { envelopeMailbox, mailbox, parseMailbox, parseMailboxList } from "./address.js";
+export { cidUrl, contentId } from "./content-id.js";
+export { HeaderInjectionError, InvalidAddressError, MailphaseError, MessageError } from "./errors.js";
 
 // ── addresses and identity ────────────────────────────────────────────────────────────────────
 export type {

@@ -4,6 +4,7 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "verbatimModuleSyntax": false,
     "rootDir": "dist/.cjs-src/src",
     "outDir": "dist/cjs"
   },

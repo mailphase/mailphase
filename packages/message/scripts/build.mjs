@@ -3,8 +3,8 @@
  * Build `@mailphase/message` into its three published forms: ESM, CommonJS and declarations.
  *
  * Deliberately just `tsc`, three times, plus two `package.json` markers. No bundler, no task
- * runner, no code generator — the package is a type contract layer, and a build that needs a
- * toolchain to produce it would be a build nobody can audit.
+ * runner, no code generator — the package's small runtime and contract layer should remain
+ * directly auditable from the compiler output.
  *
  * ## Why CommonJS is compiled from a staged copy
  *
