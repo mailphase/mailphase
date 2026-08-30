@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mailphase.dev/schemas/conformance-case-v1.schema.json",
+  "title": "Mailphase conformance case, corpus v1",
+  "description": "Structural schema for one authored, language-neutral conformance case. This schema is a validation artifact, not a semantic authority: it constrains shape only. What Mailphase does is fixed by research/mailphase-product-doctrine.md; what a case expects is fixed by the case file and its golden. A schema must never be read as defining product behaviour.",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "corpusVersion",
+    "id",
+    "category",
+    "description",
+    "operation",
+    "input",
+    "context",
+    "expect",
+    "doctrineReferences",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": {
+      "const": "1.0.0",
+      "description": "Version of the case format itself. Compatibility-sensitive from this milestone onward."
+    },
+    "corpusVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^(mime|bcc|uni|file|cid|fold|eol|cte|eai|addr|inj|bnd|mid|dkim)\\.[0-9]{2}$",
+      "description": "Immutable case identity. Never renamed, renumbered or reused (doctrine §23.3)."
+    },
+    "category": {
+      "enum": ["mime", "bcc", "uni", "file", "cid", "fold", "eol", "cte", "eai", "addr", "inj", "bnd", "mid", "dkim"]
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "operation": {
+      "enum": ["serialize", "toEml.archival", "invariant"],
+      "description": "serialize: compose(input) then serialize(message, context); the observed byte artifact is the transmitted projection. toEml.archival: as serialize, then the archival projection. invariant: the runner exercises the named invariants; no byte artifact is compared."
+    },
+    "input": { "$ref": "#/$defs/messageInput" },
+    "context": { "$ref": "#/$defs/context" },
+    "expect": { "$ref": "#/$defs/expectation" },
+    "doctrineReferences": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Sections of the Product Doctrine (and, where the doctrine cites them, the standards) that govern this expectation. A maintainer must be able to audit why the expectation is what it is."
+    },
+    "notes": { "type": "string" },
+    "unresolved": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(CONTRADICTION|CORPUS-AMBIGUITY|CORPUS-GAP)-[0-9]{3}$"
+      },
+      "description": "Identifiers from conformance/v1/CONTRADICTIONS.md. Present when part of this case's expectation rests on an unresolved question in the authority. Never removed by guessing."
+    }
+  },
+  "$defs": {
+    "mailbox": {
+      "description": "Either a structurally constructed mailbox or a string for the narrow reader of doctrine §6.2. Both forms must be accepted by exactly one grammar.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["address"],
+          "additionalProperties": false,
+          "properties": {
+            "address": { "type": "string", "minLength": 1 },
+            "name": { "type": "string" }
+          }
+        },
+        {
+          "required": ["raw"],
+          "additionalProperties": false,
+          "properties": { "raw": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "mailboxList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/mailbox" }
+    },
+    "source": {
+      "description": "Replayable content source. Filesystem paths outside the corpus are forbidden; fixtures are referenced by corpus-relative path.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["fixture"],
+          "additionalProperties": false,
+          "properties": { "fixture": { "type": "string", "pattern": "^fixtures/[A-Za-z0-9._-]+$" } }
+        },
+        {
+          "required": ["text"],
+          "additionalProperties": false,
+          "properties": { "text": { "type": "string" } }
+        },
+        {
+          "required": ["base64"],
+          "additionalProperties": false,
+          "properties": { "base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$" } }
+        }
+      ]
+    },
+    "attachment": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "filename": { "type": "string" },
+        "mediaType": { "type": "string" },
+        "disposition": { "enum": ["attachment", "inline"] },
+        "description": { "type": "string" }
+      }
+    },
+    "inlineResource": {
+      "type": "object",
+      "required": ["source", "cid"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "cid": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bare Content-ID token. Angle brackets belong to the header and are never part of the value (doctrine §8.2)."
+        },
+        "mediaType": { "type": "string" },
+        "filename": { "type": "string" }
+      }
+    },
+    "headerValue": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      ]
+    },
+    "messageInput": {
+      "description": "The doctrine §5.2 field set, expressed language-neutrally. No JavaScript objects, class names, functions or host paths appear here.",
+      "type": "object",
+      "required": ["from"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/mailbox" },
+        "sender": { "$ref": "#/$defs/mailbox" },
+        "replyTo": { "$ref": "#/$defs/mailboxList" },
+        "to": { "$ref": "#/$defs/mailboxList" },
+        "cc": { "$ref": "#/$defs/mailboxList" },
+        "bcc": { "$ref": "#/$defs/mailboxList" },
+        "subject": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "messageId": { "type": "string", "description": "Bare token, no angle brackets (doctrine §9.1)." },
+        "inReplyTo": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string" },
+        "html": { "type": "string" },
+        "calendar": {
+          "type": "object",
+          "required": ["method", "content"],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "enum": ["REQUEST", "REPLY", "CANCEL", "PUBLISH", "COUNTER", "DECLINECOUNTER"] },
+            "content": { "type": "string" },
+            "filename": { "type": "string" },
+            "attachCopy": { "type": "boolean" }
+          }
+        },
+        "inline": { "type": "array", "items": { "$ref": "#/$defs/inlineResource" } },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/attachment" } },
+        "headers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/headerValue" } },
+        "list": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unsubscribe": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": { "type": "string" },
+                "mailto": { "type": "string" },
+                "oneClick": { "type": "boolean" }
+              }
+            },
+            "id": { "type": "string" },
+            "help": { "type": "string" },
+            "subscribe": { "type": "string" },
+            "post": { "type": "string" },
+            "owner": { "type": "string" },
+            "archive": { "type": "string" }
+          }
+        },
+        "priority": { "enum": ["high", "normal", "low"] },
+        "autoSubmitted": { "enum": ["auto-generated", "auto-replied", "auto-notified"] },
+        "envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": ["string", "null"] },
+            "to": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "idempotencyKey": { "type": "string" },
+        "undisclosedRecipients": { "type": "boolean" },
+        "allowQuotedLocalPart": { "type": "boolean" }
+      }
+    },
+    "context": {
+      "description": "The deterministic SerializationContext of doctrine §9.1 / §22.1. Fields absent here take their frozen defaults: transferEncoding sevenBitSafe, filenameEncoding compat, timezone utc.",
+      "type": "object",
+      "required": ["at", "domain"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "domain": { "type": "string", "minLength": 1 },
+        "transferEncoding": { "enum": ["sevenBitSafe", "preferEightBit"] },
+        "filenameEncoding": { "enum": ["compat", "strict", "legacy"] },
+        "timezone": { "enum": ["utc", "local"] }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "required": ["name", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-zA-Z][A-Za-z0-9]*$" },
+        "description": { "type": "string", "minLength": 1 },
+        "expected": {
+          "description": "When present, the observation's reported value for this invariant must deep-equal it."
+        },
+        "expectedFixture": {
+          "type": "string",
+          "pattern": "^fixtures/[A-Za-z0-9._-]+$",
+          "description": "When present, the observation's reported value must equal these fixture bytes, base64-encoded."
+        }
+      }
+    },
+    "successExpectation": {
+      "type": "object",
+      "required": ["outcome", "warnings", "requires"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": { "const": "success" },
+        "golden": { "type": "string", "pattern": "^goldens/[A-Za-z0-9._-]+\\.eml$" },
+        "warnings": {
+          "type": "object",
+          "required": ["required", "exhaustive"],
+          "additionalProperties": false,
+          "properties": {
+            "required": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            "exhaustive": {
+              "type": "boolean",
+              "description": "true: the observation's warning set must equal `required` exactly. false: `required` is a lower bound only, and the case must name the unresolved question in `unresolved`."
+            }
+          }
+        },
+        "requires": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The exact computed capability set (doctrine §20.2). Always exhaustive."
+        },
+        "invariants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/invariant" } }
+      }
+    },
+    "errorExpectation": {
+      "type": "object",
+      "required": ["outcome", "errorCode"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": { "const": "error" },
+        "errorCode": {
+          "type": "string",
+          "pattern": "^MP_[A-Z0-9_]+$",
+          "description": "A stable machine code from doctrine §24.1. Part of the compatibility surface."
+        }
+      }
+    },
+    "expectation": {
+      "oneOf": [
+        { "$ref": "#/$defs/successExpectation" },
+        { "$ref": "#/$defs/errorExpectation" },
+        {
+          "type": "object",
+          "required": ["anyOf"],
+          "additionalProperties": false,
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "oneOf": [
+                  { "$ref": "#/$defs/successExpectation" },
+                  { "$ref": "#/$defs/errorExpectation" }
+                ]
+              },
+              "description": "An alternative expectation, permitted only where the frozen catalog explicitly permits one (bnd.02). The comparator passes if any alternative passes."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

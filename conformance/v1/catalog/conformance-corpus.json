@@ -1,0 +1,432 @@
+{
+  "$schema": "https://mailphase.dev/schemas/conformance-1.json",
+  "corpusVersion": 1,
+  "frozenBy": "mailphase-product-doctrine.md §23.2",
+  "generated": "2026-08-30",
+  "notes": [
+    "Case specs are data. A conforming implementation in any language passes this corpus.",
+    "expect values: 'golden' = byte-compare against the named .eml; 'throws:CODE' = the error code in doctrine §24.1; 'requires:[...]' = computed Capability set; 'invariant' = a property assertion described in notes; '+warning:X' = the warning must also be present.",
+    "Every case is serialized under deterministicContext({ at: '2026-01-01T00:00:00Z', domain: 'example.com' }) unless the case says otherwise.",
+    "Governance: a bug report that changes emitted bytes must add a case in the same pull request (doctrine §23.3)."
+  ],
+  "categories": {
+    "mime": "multipart nesting and collapse",
+    "bcc": "envelope-only Bcc and projections",
+    "uni": "unicode headers and encoded-words",
+    "file": "attachment filename encoding",
+    "cid": "content-id and inline resources",
+    "fold": "header folding limits",
+    "eol": "line-ending normalization",
+    "cte": "content-transfer-encoding selection",
+    "eai": "SMTPUTF8 requirement detection",
+    "addr": "address grammar and quoting",
+    "inj": "CRLF injection — all must throw",
+    "bnd": "boundary generation",
+    "mid": "message-id identity",
+    "dkim": "signing-sensitive serialization"
+  },
+  "caseCount": 70,
+  "cases": [
+    {
+      "id": "mime.01",
+      "description": "text only",
+      "expect": "golden",
+      "notes": "§7.2 row 1 → text/plain"
+    },
+    {
+      "id": "mime.02",
+      "description": "html only",
+      "expect": "golden",
+      "notes": "§7.2 row 2 → text/html"
+    },
+    {
+      "id": "mime.03",
+      "description": "text + html",
+      "expect": "golden",
+      "notes": "alternative[text/plain, text/html]; order enforced by type"
+    },
+    {
+      "id": "mime.04",
+      "description": "html + inline",
+      "expect": "golden",
+      "notes": "related[text/html, image/*]"
+    },
+    {
+      "id": "mime.05",
+      "description": "text + html + inline",
+      "expect": "golden",
+      "notes": "alternative[text/plain, related[text/html, image/*]]"
+    },
+    {
+      "id": "mime.06",
+      "description": "text + attachments",
+      "expect": "golden",
+      "notes": "mixed[text/plain, attachment]"
+    },
+    {
+      "id": "mime.07",
+      "description": "html + inline + attachments",
+      "expect": "golden",
+      "notes": "mixed[related[...], attachment]"
+    },
+    {
+      "id": "mime.08",
+      "description": "text + html + inline + attachments",
+      "expect": "golden",
+      "notes": "the canonical full tree"
+    },
+    {
+      "id": "mime.09",
+      "description": "text + html + calendar",
+      "expect": "golden",
+      "notes": "alternative[text/plain, text/html, text/calendar; method=REQUEST]"
+    },
+    {
+      "id": "mime.10",
+      "description": "text + html + calendar + attachments + attachCopy",
+      "expect": "golden",
+      "notes": "calendar alternative plus application/ics at mixed level"
+    },
+    {
+      "id": "mime.11",
+      "description": "attachments only",
+      "expect": "golden",
+      "notes": "mixed[attachment...]"
+    },
+    {
+      "id": "mime.12",
+      "description": "inline with no html",
+      "expect": "throws:MP_ORPHANED_INLINE",
+      "notes": "§7.2 row 12"
+    },
+    {
+      "id": "bcc.01",
+      "description": "to + cc + bcc, transmitted projection",
+      "expect": "golden",
+      "notes": "no Bcc header in bytes"
+    },
+    {
+      "id": "bcc.02",
+      "description": "bcc only",
+      "expect": "golden+warning:bccOnlyNoVisibleRecipients",
+      "notes": "no To header synthesized"
+    },
+    {
+      "id": "bcc.03",
+      "description": "bcc only with undisclosedRecipients:true",
+      "expect": "golden",
+      "notes": "emits To: undisclosed-recipients:;"
+    },
+    {
+      "id": "bcc.04",
+      "description": "archival projection",
+      "expect": "golden",
+      "notes": "Bcc header present; not valid transport input"
+    },
+    {
+      "id": "bcc.05",
+      "description": "headers.Bcc supplied",
+      "expect": "throws:MP_RESERVED_HEADER"
+    },
+    {
+      "id": "uni.01",
+      "description": "non-ASCII subject",
+      "expect": "golden",
+      "notes": "RFC 2047 encoded-word, UTF-8, B or Q by shorter"
+    },
+    {
+      "id": "uni.02",
+      "description": "display name containing a comma",
+      "expect": "golden",
+      "notes": "quoted-string display name; must not split the list"
+    },
+    {
+      "id": "uni.03",
+      "description": "CJK subject spanning the 75-char encoded-word boundary",
+      "expect": "golden",
+      "notes": "no multi-octet character split across encoded-words"
+    },
+    {
+      "id": "uni.04",
+      "description": "subject requiring folding at 78",
+      "expect": "golden",
+      "notes": "fold only at legal FWS"
+    },
+    {
+      "id": "uni.05",
+      "description": "U-label domain in a recipient",
+      "expect": "golden+requires:[]",
+      "notes": "A-label emitted; no SMTPUTF8 requirement"
+    },
+    {
+      "id": "uni.06",
+      "description": "non-ASCII local-part",
+      "expect": "golden+requires:[SMTPUTF8]",
+      "notes": "no downgrade, no punycoding of the local-part"
+    },
+    {
+      "id": "file.01",
+      "description": "ASCII filename",
+      "expect": "golden",
+      "notes": "filename= only; no filename* needed"
+    },
+    {
+      "id": "file.02",
+      "description": "non-ASCII filename, compat profile",
+      "expect": "golden",
+      "notes": "ascii fallback + filename*=UTF-8''..; no RFC 2047"
+    },
+    {
+      "id": "file.03",
+      "description": "non-ASCII filename, strict profile",
+      "expect": "golden+warning:nonAsciiFilenameCompat",
+      "notes": "filename* only"
+    },
+    {
+      "id": "file.04",
+      "description": "non-ASCII filename, legacy profile",
+      "expect": "golden",
+      "notes": "RFC 2047 in filename= and name=, plus filename*"
+    },
+    {
+      "id": "file.05",
+      "description": "300-character filename",
+      "expect": "golden",
+      "notes": "base truncated to 64, extension preserved"
+    },
+    {
+      "id": "file.06",
+      "description": "filename containing quote, slash, colon and control characters",
+      "expect": "golden",
+      "notes": "MS-OXCMAIL invalid set removed from the ascii fallback; filename* carries the original"
+    },
+    {
+      "id": "cid.01",
+      "description": "inline image referenced correctly",
+      "expect": "golden",
+      "notes": "Content-ID has angle brackets; cid: URL does not"
+    },
+    {
+      "id": "cid.02",
+      "description": "content-id requiring percent-escaping in the cid: URL",
+      "expect": "golden",
+      "notes": "RFC 2392 escaping"
+    },
+    {
+      "id": "cid.03",
+      "description": "inline resource never referenced in html",
+      "expect": "golden+warning:inlineWithoutReference"
+    },
+    {
+      "id": "cid.04",
+      "description": "html references a cid with no matching resource",
+      "expect": "golden+warning:referenceWithoutInline"
+    },
+    {
+      "id": "fold.01",
+      "description": "long Subject",
+      "expect": "golden"
+    },
+    {
+      "id": "fold.02",
+      "description": "long References list",
+      "expect": "golden",
+      "notes": "fold between message-ids"
+    },
+    {
+      "id": "fold.03",
+      "description": "unstructured value with no legal fold point exceeding 998",
+      "expect": "throws:MP_UNFOLDABLE_HEADER"
+    },
+    {
+      "id": "fold.04",
+      "description": "header line exactly 78 octets",
+      "expect": "golden",
+      "notes": "no fold"
+    },
+    {
+      "id": "fold.05",
+      "description": "header line exactly 998 octets",
+      "expect": "golden",
+      "notes": "no fold; boundary condition"
+    },
+    {
+      "id": "eol.01",
+      "description": "LF-only line endings in a text body",
+      "expect": "golden",
+      "notes": "normalized to CRLF"
+    },
+    {
+      "id": "eol.02",
+      "description": "lone CR in a text body",
+      "expect": "golden",
+      "notes": "normalized; never emitted bare"
+    },
+    {
+      "id": "eol.03",
+      "description": "body not ending in a newline",
+      "expect": "golden",
+      "notes": "terminal CRLF handling is explicit and stable"
+    },
+    {
+      "id": "cte.01",
+      "description": "pure ASCII short lines",
+      "expect": "golden",
+      "notes": "7bit"
+    },
+    {
+      "id": "cte.02",
+      "description": "Latin-1 range text",
+      "expect": "golden",
+      "notes": "quoted-printable"
+    },
+    {
+      "id": "cte.03",
+      "description": "CJK text",
+      "expect": "golden",
+      "notes": "quoted-printable under sevenBitSafe"
+    },
+    {
+      "id": "cte.04",
+      "description": "binary attachment",
+      "expect": "golden",
+      "notes": "base64 at 76 columns"
+    },
+    {
+      "id": "cte.05",
+      "description": "single 1200-octet line of ASCII",
+      "expect": "golden",
+      "notes": "quoted-printable soft line breaks"
+    },
+    {
+      "id": "cte.06",
+      "description": "8-bit content with preferEightBit",
+      "expect": "golden+requires:[8BITMIME]"
+    },
+    {
+      "id": "eai.01",
+      "description": "U-label domain only",
+      "expect": "requires:[]"
+    },
+    {
+      "id": "eai.02",
+      "description": "non-ASCII local-part",
+      "expect": "requires:[SMTPUTF8]"
+    },
+    {
+      "id": "eai.03",
+      "description": "mixed ASCII and non-ASCII recipients",
+      "expect": "requires:[SMTPUTF8]",
+      "notes": "requirement is message-wide"
+    },
+    {
+      "id": "addr.01",
+      "description": "comma inside a display name",
+      "expect": "golden",
+      "notes": "the five-language bug; must not split"
+    },
+    {
+      "id": "addr.02",
+      "description": "quoted display name with embedded quotes",
+      "expect": "golden"
+    },
+    {
+      "id": "addr.03",
+      "description": "quoted local-part, default policy",
+      "expect": "throws:MP_INVALID_ADDRESS"
+    },
+    {
+      "id": "addr.04",
+      "description": "quoted local-part, allowQuotedLocalPart:true",
+      "expect": "golden"
+    },
+    {
+      "id": "addr.05",
+      "description": "quoted local-part containing '>' , any policy",
+      "expect": "throws:MP_INVALID_ADDRESS",
+      "notes": "go-mail #495"
+    },
+    {
+      "id": "addr.06",
+      "description": "address beginning with '-'",
+      "expect": "throws:MP_INVALID_ADDRESS",
+      "notes": "sendmail argument injection class"
+    },
+    {
+      "id": "inj.01",
+      "description": "CR in a display name",
+      "expect": "throws:MP_HEADER_INJECTION"
+    },
+    {
+      "id": "inj.02",
+      "description": "LF in the subject",
+      "expect": "throws:MP_HEADER_INJECTION"
+    },
+    {
+      "id": "inj.03",
+      "description": "CRLF in a custom header value",
+      "expect": "throws:MP_HEADER_INJECTION"
+    },
+    {
+      "id": "inj.04",
+      "description": "CR in an attachment filename",
+      "expect": "throws:MP_HEADER_INJECTION"
+    },
+    {
+      "id": "inj.05",
+      "description": "CRLF inside a List-Unsubscribe URL",
+      "expect": "throws:MP_HEADER_INJECTION"
+    },
+    {
+      "id": "bnd.01",
+      "description": "deterministic boundaries in traversal order",
+      "expect": "golden",
+      "notes": "--mp-b0, --mp-b1 ... under deterministicContext"
+    },
+    {
+      "id": "bnd.02",
+      "description": "body containing the generated boundary string",
+      "expect": "golden|throws:MP_BOUNDARY_COLLISION",
+      "notes": "regenerate or fail; never emit a colliding boundary"
+    },
+    {
+      "id": "mid.01",
+      "description": "Message-ID stable across two serializations of one Message",
+      "expect": "invariant"
+    },
+    {
+      "id": "mid.02",
+      "description": "caller-supplied Message-ID preserved verbatim",
+      "expect": "golden"
+    },
+    {
+      "id": "mid.03",
+      "description": "Message-ID domain differs from From domain",
+      "expect": "golden+warning:messageIdDomainMismatch",
+      "notes": "Django #6989"
+    },
+    {
+      "id": "dkim.01",
+      "description": "byte-identical output across two runs with an identical context",
+      "expect": "invariant"
+    },
+    {
+      "id": "dkim.02",
+      "description": "relaxed/relaxed canonicalization vector",
+      "expect": "golden",
+      "notes": "header and body canonicalization"
+    },
+    {
+      "id": "dkim.03",
+      "description": "List-Unsubscribe and List-Unsubscribe-Post covered by h=",
+      "expect": "golden",
+      "notes": "RFC 8058 §4"
+    },
+    {
+      "id": "dkim.04",
+      "description": "signed bytes unchanged by transport submission",
+      "expect": "invariant",
+      "notes": "memoryTransport bytes equal signed bytes"
+    }
+  ]
+}
