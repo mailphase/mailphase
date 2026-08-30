@@ -11,7 +11,7 @@ avoid depending on it where that was possible, and what must happen before the q
 closed.
 
 Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
-that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other seven
+that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other eight
 stand exactly as first written.
 
 Cases that depend on an entry name it in their `unresolved` field, which
@@ -23,6 +23,7 @@ is what a future reader needs.
 |---|---|---|---|
 | `CONTRADICTION-001` | Doctrine contradicts doctrine | **RESOLVED 2026-08-30** — see below | `uni.06`, `cte.06`, `eai.02`, `eai.03` |
 | `CONTRADICTION-002` | Doctrine contradicts doctrine | the ASCII-fallback derivation | none (avoided by fixture choice) |
+| `CONTRADICTION-003` | Doctrine contradicts doctrine | `compose()` and the Message-ID lifecycle | `mid.*` and every composed message with no explicit `messageId` |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
 | `CORPUS-AMBIGUITY-004` | Doctrine under-specifies | a parameter expectation | `file.05` |
@@ -152,6 +153,54 @@ catalog asks only for "non-ASCII filename", so this is a fixture choice, not a r
 **What must happen.** The doctrine must say NFC or NFD in §8.4 step 1 and fix whichever of the two
 statements is wrong. A corpus case that actually discriminates the two readings should be added at
 that point — as a *new* case id, per §23.3, never by editing one of the 70.
+
+---
+
+## CONTRADICTION-003 — a pure context-free `compose()` cannot mint the required Message-ID
+
+**Status: OPEN. Blocks `compose()` and `revise()` runtime implementation.**
+
+The frozen doctrine requires all of the following, but they cannot hold together:
+
+1. §5.1 says `compose(input)` is **pure**, synchronous, total-or-throwing, resolves defaults, and
+   has the public signature `compose(input: MessageInput): Message` with no context parameter.
+2. §5.2, §5.3 and §18.4 say an absent `messageId` is **minted at `compose()`**, not at send, and is
+   stable across retries.
+3. §5.2 says the absent value comes from `SerializationContext.newMessageId()`.
+4. §9.1 supplies a `SerializationContext` to `serialize()`, not to `compose()`. The frozen §24.1
+   public signatures preserve that separation: `compose(input)` takes no context while
+   `serialize(message, context?)` does.
+5. §9.1 defines the default generator as a UUIDv7 token at the `From` domain, using system time and
+   cryptographic randomness. Calling such a generator is observable nondeterminism and therefore
+   cannot occur inside a pure function.
+6. §24.5's deterministic example performs two independent compositions and requires identical
+   bytes:
+
+   ```ts
+   const a = await serialize(compose(input), ctx);
+   const b = await serialize(compose(input), ctx);
+   assert.deepEqual(a.bytesSync, b.bytesSync);
+   ```
+
+   If each `compose(input)` mints a fresh random Message-ID, the two `Message` values differ before
+   the shared serialization context is used and the example cannot be byte-identical.
+
+**Why this is a contradiction rather than an implementation detail.** Every obvious implementation
+choice contradicts a frozen clause: adding a context argument changes §24.1; minting during
+serialization contradicts compose-time stability; hashing content invents a new ID policy; hidden
+global deterministic state is neither pure nor injectable; random compose-time minting contradicts
+purity and the deterministic example; changing `mid.*` or the example rewrites authority to suit
+code.
+
+**What this milestone does.** It implements address and identity primitives that do not depend on
+the Message-ID lifecycle. It does not implement `compose()`, `revise()`, Message construction,
+Message-ID generation, or Message-ID warning behavior. No `mid.*` case, authored case, catalog
+entry, or golden is changed.
+
+**What must happen.** Product stewardship must amend the Product Doctrine so one coherent owner
+and injection point for Message-ID generation is frozen. Only then may `compose()` be implemented.
+The implementation decision record is
+`docs/implementation-decisions/0002-message-id-lifecycle-blocker.md`.
 
 ---
 
