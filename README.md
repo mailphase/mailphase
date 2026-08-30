@@ -1,2 +1,160 @@
 # mailphase
-Typed email and SMTP runtime for deterministic MIME, explicit recipient state, and retry-safe submission.
+
+> **Mailphase composes email that is correct by construction, serializes it to bytes you can
+> reproduce exactly, and tells you what the server actually did with it — including when it cannot
+> know.**
+
+This is the **Mailphase implementation monorepo**: the seven first-party packages, the frozen
+research and product authority they must satisfy, and the language-neutral conformance corpus that
+decides whether they do.
+
+Two other repositories exist and are out of scope here: `mailphase/website` (documentation site)
+and `mailphase/.github` (organization profile).
+
+---
+
+## Runtime implementation is not present yet
+
+**No Mailphase behaviour is implemented in this repository.** There is no `compose()`, no
+serializer, no envelope, no SMTP client, no DKIM signer, no transport, no facade and no CLI. Every
+package under `packages/` is a shell.
+
+That is deliberate, and it is what this milestone is for. The order matters: an implementation that
+arrives before its authority ends up defining its own truth, and then the tests are written to
+agree with the code. So the authority is established first — the frozen doctrine, 70 concrete
+conformance cases with authored golden bytes, a comparator that provably rejects wrong
+observations, and package boundaries that a later change cannot quietly widen.
+
+Code arrives next, and it has something to be wrong against.
+
+---
+
+## The authority hierarchy
+
+```
+Product Doctrine                          research/mailphase-product-doctrine.md
+        ↓
+Authored conformance cases + goldens      conformance/v1/cases/, conformance/v1/goldens/
+        ↓
+Public TypeScript contracts               packages/*/src/  (not yet authored)
+        ↓
+Runtime implementation                    (not yet present)
+```
+
+Each level answers to the one above it. Generated schemas, manifests, reports and documentation are
+**derived artifacts** and may never override authored authority — if a manifest and a golden
+disagree, the golden is right and the manifest is stale.
+
+Two consequences worth stating plainly:
+
+- **A golden is expected data, not an implementation snapshot.** No golden in this repository was
+  produced by running the behaviour it tests, and there is no "regenerate the goldens" path in CI.
+  A golden generated from an implementation asserts only that the code agrees with itself.
+- **An implementation that disagrees with a golden is wrong** until the Product Doctrine says
+  otherwise. Changing emitted bytes that the corpus covers is a major version change (doctrine
+  §9.6) and must change the corpus in the same pull request (§23.3).
+
+---
+
+## Where the authority lives
+
+| Path | What it is |
+|---|---|
+| `research/mailphase-product-doctrine.md` | **The product.** Frozen. Everything else answers to it. |
+| `research/mailphase-deep-research.md` | The deep-research report the doctrine was compiled from. |
+| `research/dossiers/` | Nine evidence dossiers plus the full bibliography (795 URLs). |
+| `conformance/v1/` | The language-neutral conformance corpus: 70 cases, 52 goldens, schemas. |
+| `conformance/v1/DERIVATION.md` | Why each golden says what it says, rule by rule, with authority marks. |
+| `conformance/v1/CONTRADICTIONS.md` | Where the authority disagrees with itself. Recorded, not resolved. |
+| `tools/conformance/` | The corpus validator, manifest generator and comparator. Repository tooling. |
+| `tools/workspace/` | Dependency-policy and package-content verification. |
+
+Research prose is imported verbatim and is never rewritten as part of implementation work.
+
+---
+
+## The seven packages
+
+| Package | Depends on | Role |
+|---|---|---|
+| `@mailphase/message` | **nothing** | The dependency root: compose, serialize, addresses, envelope, and the shared contract types. Zero runtime dependencies, permanently. |
+| `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
+| `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
+| `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
+| `@mailphase/resend` | `@mailphase/message` | The one reference HTTP provider adapter. |
+| `@mailphase/conformance` | **nothing** | The corpus as data. No executable logic, ever. |
+| `mailphase` | `@mailphase/message`, `@mailphase/smtp` | The facade: `createMailer`, re-exports, and the CLI. |
+
+`@mailphase/message` is the only dependency root; every other package depends on it and on nothing
+else of ours; there are no cycles, ever (doctrine §4.2). All seven release in lockstep on one
+version line.
+
+These relationships are not a diagram — `tools/workspace/check-dependency-policy.mjs` fails the
+build if a manifest widens a boundary, introduces a cycle, breaks lockstep versioning, or gives
+`@mailphase/message` a dependency.
+
+Nothing is published from this milestone. Every package is `private`.
+
+---
+
+## Running the bootstrap validation suite
+
+Requires Node ≥ 22 and pnpm (pinned by `packageManager`). The suite deliberately has **no external
+dependencies at all**, so it runs from a clean checkout without reaching a package registry.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run verify
+```
+
+`verify` runs, in order:
+
+| Step | Command | What it proves |
+|---|---|---|
+| Workspace policy | `pnpm run workspace:policy` | The seven packages exist with exactly the frozen dependency boundaries, in lockstep, with no cycles. |
+| Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
+| Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
+| Tests | `pnpm test` | The falsification self-tests and the schema, manifest and workspace tests. |
+| Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
+
+Individual commands:
+
+```bash
+pnpm run conformance:validate      # validate the authored corpus
+pnpm run conformance:manifest      # regenerate manifest.generated.json
+pnpm run conformance:compare -- my-runner.observation.json
+```
+
+No step writes to a committed file, and no step needs the network.
+
+### The falsification self-test
+
+Before any product code exists, the repository proves that its authority mechanism can **reject** a
+wrong implementation. `tools/conformance/test/` builds synthetic observation bundles and asserts
+that the comparator fails them: one changed byte in a golden, a wrong error code, an omitted
+required warning, a wrong capability, a false invariant, an unknown or missing case id, duplicate
+case ids, and case- or category-count drift.
+
+These tests say nothing about whether Mailphase conforms to anything — there is nothing to conform
+yet. They exist because an authority that cannot fail an implementation is decoration.
+
+---
+
+## Other languages
+
+`conformance/v1/` is consumable without a JavaScript toolchain: JSON case definitions, `.eml`
+goldens, and a JSON observation format any language can emit. See `conformance/v1/README.md` for
+what a runner must do. This is how cross-language equivalence survives without shared code
+(doctrine §3.5, §23.1).
+
+---
+
+## Contributing
+
+See `CONTRIBUTING.md`. The short version: work on `dev`, read the doctrine before proposing
+behaviour, never edit a golden to make something pass, and record an unresolved question rather
+than guessing past it.
+
+## Licence
+
+MIT. See `LICENSE`.
