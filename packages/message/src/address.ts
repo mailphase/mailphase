@@ -105,7 +105,10 @@ export function parseMailbox(input: string): HeaderMailbox {
 
 /** Read a comma-separated mailbox list without splitting commas inside quoted display names. */
 export function parseMailboxList(input: string): HeaderMailbox[] {
-  const mailboxes = splitMailboxList(input).map(readHeaderMailbox);
+  // Whitespace adjacent to a grammar-level comma belongs to the list separator. It is removed
+  // before the shared mailbox reader sees each item; `parseMailbox()` itself never trims an
+  // addr-spec or silently repairs a caller's local-part.
+  const mailboxes = splitMailboxList(input).map((item) => readHeaderMailbox(item.trim()));
   return Object.freeze(mailboxes) as HeaderMailbox[];
 }
 

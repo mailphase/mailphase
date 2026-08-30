@@ -70,8 +70,11 @@ test("local-part dot-atom boundaries and case preservation are enforced", () => 
     "-dana@example.com",
     "dana example@example.com",
     "dana@@example.com",
+    " dana@example.com",
+    "dana@example.com ",
   ]) {
     invalid(() => envelopeMailbox(value));
+    invalid(() => parseMailbox(value));
   }
 });
 

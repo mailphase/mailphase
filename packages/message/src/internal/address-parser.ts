@@ -197,7 +197,7 @@ function anglePositions(input: string): Readonly<{ open: number; close: number }
 /** Read one familiar header-mailbox form with the narrow shared grammar. @internal */
 export function readHeaderMailbox(input: string): HeaderMailbox {
   assertNoAddressInjection(input);
-  const value = input.trim();
+  const value = input;
   if (value.length === 0) invalidAddress();
   const angles = anglePositions(value);
 
