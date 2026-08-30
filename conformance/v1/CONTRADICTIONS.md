@@ -1,0 +1,227 @@
+# Unresolved questions in the authority
+
+The Product Doctrine is frozen and this milestone treats it as authority. Materializing the frozen
+70-case catalog into concrete bytes exercised the doctrine far harder than reading it does, and it
+surfaced places where the authority disagrees with itself or does not say enough.
+
+**None of these is resolved here.** Resolving a contradiction in the product doctrine is a product
+decision, and this milestone has no mandate to make one. Each is recorded with its exact citations,
+the readings it admits, what the corpus did to avoid depending on it where that was possible, and
+what must happen before the question can be closed.
+
+Cases that depend on an unresolved entry name it in their `unresolved` field, which
+`tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable.
+
+| ID | Kind | Blocks | Cases affected |
+|---|---|---|---|
+| `CONTRADICTION-001` | Doctrine contradicts doctrine | the `Capability` TypeScript type | `uni.06`, `cte.06`, `eai.02`, `eai.03` |
+| `CONTRADICTION-002` | Doctrine contradicts doctrine | the ASCII-fallback derivation | none (avoided by fixture choice) |
+| `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
+| `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
+| `CORPUS-AMBIGUITY-004` | Doctrine under-specifies | a parameter expectation | `file.05` |
+| `CORPUS-AMBIGUITY-005` | Doctrine under-specifies | the default `h=` list | none (avoided by fixture choice) |
+| `CORPUS-GAP-001` | Frozen catalog under-covers | nothing in v1 | none |
+| `CORPUS-GAP-002` | Doctrine under-specifies | a permitted alternative | `bnd.02` |
+
+---
+
+## CONTRADICTION-001 — the capability tokens are spelled two different ways
+
+**Status: OPEN. Must be closed before `@mailphase/message`'s `Capability` type is authored.**
+
+The doctrine spells the two extension-derived capabilities two different ways, in five places.
+
+*Spelled as SMTP extension keywords:*
+
+- §6.2: a non-ASCII local-part "adds `"SMTPUTF8"` to `message.requires`".
+- §7.5: `s.requires; // Capability[]  e.g. ["SMTPUTF8"]`.
+- §9.3: `transferEncoding: "preferEightBit"` … "adding `"8BITMIME"` to `requires`".
+- §9.4: "carried as `requires: ["SMTPUTF8"]`".
+- The frozen catalog: `uni.05` `requires:[]`, `uni.06` `requires:[SMTPUTF8]`, `cte.06`
+  `requires:[8BITMIME]`, `eai.02`/`eai.03` `requires:[SMTPUTF8]`.
+
+*Spelled as camelCase TypeScript identifiers:*
+
+- §20.1: "`Capability` … is the smaller, frozen set: `"rawMime" | "customEnvelope" |
+  "bccWithoutHeader" | "smtpUtf8" | "eightBitMime" | "dsn" | "idempotencyKeys" | "scheduledSend"`".
+
+The six other members of that union appear nowhere else, so `bccWithoutHeader`, `rawMime` and the
+rest are uncontested. Only `smtpUtf8`/`SMTPUTF8` and `eightBitMime`/`8BITMIME` conflict.
+
+**What the corpus does.** It uses the SMTP extension keyword where one exists (`SMTPUTF8`,
+`8BITMIME`) and the §20.1 identifier otherwise (`bccWithoutHeader`). Three reasons, none of which
+is a product decision:
+
+1. the frozen catalog — the direct authority for these cases — uses the keywords;
+2. four behavioural sections use the keywords against one type declaration that uses identifiers;
+3. the corpus is language-neutral by construction, and an SMTP extension keyword is the
+   language-neutral name of an SMTP extension, while a camelCase TypeScript identifier is a
+   language binding.
+
+**What this does not decide.** It does not decide what the TypeScript `Capability` union spells
+its members. That is a public-contract question, and this milestone authors no public contracts.
+Whoever authors it must either reconcile §20.1 with §6.2/§7.5/§9.3/§9.4, or define an explicit
+mapping between corpus tokens and language identifiers — and if the latter, the mapping belongs in
+the corpus so that every language implements the same one.
+
+---
+
+## CONTRADICTION-002 — the ASCII-fallback derivation cannot produce its own worked example
+
+**Status: OPEN. Does not block v1 bytes as authored, but will bite the first `März`.**
+
+§8.4 states the derivation as: "1. Unicode-normalize to **NFC**, then drop combining marks."
+
+The same section's closing paragraph states the intended worst case: a legacy client showing
+"`Rechnung_Marz_2026.pdf` instead of `Rechnung März 2026.pdf`".
+
+These cannot both hold. NFC composes `a`+`¨` into the precomposed `ä` (U+00E4), which is not a
+combining mark and therefore survives step 1; step 3 then replaces it, giving
+`Rechnung_M_rz_2026.pdf`. Producing `Marz` requires **NFD** — decompose, then drop the combining
+diaeresis.
+
+Both readings are defensible: NFD-then-strip is the standard way to fold diacritics and matches the
+worked example, while NFC is what the numbered rule says and is what "table-free, no locale
+dependence, deterministic on every platform" argues for in the surrounding prose (NFD-then-strip is
+also table-free, so that argument does not settle it).
+
+**What the corpus does.** It refuses to pick. `file.02`, `file.03` and `file.04` use
+`invoice-日本-2026.pdf`, whose characters have no canonical decomposition, so the ASCII fallback is
+`invoice-_-2026.pdf` under either reading and the goldens are correct either way. The frozen
+catalog asks only for "non-ASCII filename", so this is a fixture choice, not a reinterpretation.
+
+**What must happen.** The doctrine must say NFC or NFD in §8.4 step 1 and fix whichever of the two
+statements is wrong. A corpus case that actually discriminates the two readings should be added at
+that point — as a *new* case id, per §23.3, never by editing one of the 70.
+
+---
+
+## CORPUS-AMBIGUITY-001 — is `--mp-b0` the boundary value or the delimiter line?
+
+**Status: a reading was taken and is recorded. It affects every multipart golden.**
+
+§9.1: `newBoundary(path: readonly number[]): string` … `defaultContext()` supplies "`newBoundary` =
+`--mp` + 24 hex characters from a CSPRNG".
+§9.2 and §22.1: `deterministicContext` "generates boundaries `--mp-b0`, `--mp-b1`, … in traversal
+order". The frozen catalog's `bnd.01` note repeats "`--mp-b0, --mp-b1 ...`".
+
+Reading (A): the boundary **value** is `--mp-b0`, so a delimiter line is `--` + value = `----mp-b0`.
+Reading (B): `--mp-b0` is the **delimiter line**, so the value is `mp-b0`.
+
+**The corpus takes reading (A)**, for the reason in `DERIVATION.md` rule C1: the same sentences give
+the Message-ID as the bare token `mp-000001@example.com`, matching §9.1's explicit "bare token, no
+angle brackets", so both are quoted in the form the context function *returns*. §9.1 also describes
+`newBoundary` as returning a string and spells its `--mp` prefix as part of that string.
+
+If reading (B) is what was meant, every multipart golden changes by exactly two hyphens per
+delimiter line and the fix is mechanical. Recording it here is cheaper than discovering it later
+from a diff.
+
+---
+
+## CORPUS-AMBIGUITY-002 — does `undisclosedRecipients` suppress `bccOnlyNoVisibleRecipients`?
+
+**Status: OPEN. `bcc.03` deliberately does not assert its warning set exhaustively.**
+
+§5.4's firing condition is mechanical: "`bcc` non-empty, `to` and `cc` empty". With
+`undisclosedRecipients: true` the `to` **field** is still empty — only the emitted header is
+synthesized — so the condition is still satisfied and the warning still fires.
+
+§12.4 reads the other way by arrangement: it introduces the warning while describing the default
+(no `To:` synthesized), then offers `undisclosedRecipients` as what "callers who want the
+traditional placeholder" set. The frozen catalog sharpens the suggestion: `bcc.02` is
+`golden+warning:bccOnlyNoVisibleRecipients` and `bcc.03` is bare `golden`.
+
+The catalog's own preamble says `+warning:X` means "the warning must **also** be present" — an
+additive assertion, not an exhaustive one — so bare `golden` does not actually assert the warning's
+absence, and the contrast is suggestive rather than decisive.
+
+**What the corpus does.** `bcc.03` asserts its golden bytes and its capability requirement exactly,
+and marks its warning set non-exhaustive with this identifier. An implementation passes `bcc.03`
+whether or not it emits the warning. That is a deliberately weaker expectation than every other
+case, and `tools/conformance/validate-corpus.mjs` reports it on every run so it cannot be forgotten.
+
+**What must happen.** §5.4's firing condition should say whether it reads the field or the emitted
+header. Then `bcc.03`'s warning set becomes exhaustive.
+
+---
+
+## CORPUS-AMBIGUITY-004 — does the 64-character truncation reach `filename*`?
+
+**Status: OPEN. `file.05` asserts one reading; the alternative is one line of diff.**
+
+§8.4 step 6, "Truncate the base name to 64 characters, preserving the extension", sits inside a
+numbered list introduced as "**The ASCII-fallback derivation**". The frozen catalog's note on
+`file.05` is "base truncated to 64, extension preserved" and does not say which parameter.
+
+Reading (A): only the ASCII fallback is truncated; `filename*` carries the untruncated original,
+because RFC 6266 §4.3 (which §8.4 cites) calls `filename*` "the more expressive" parameter and the
+fallback the legacy one.
+Reading (B): both are truncated, so the two parameters never disagree.
+
+**What the corpus does.** `file.05` takes reading (A): `filename="<64 a's>.txt"` and
+`filename*=UTF-8''<296 a's>.txt`. It is marked unresolved.
+
+**What must happen.** §8.4 should say whether truncation is a property of the fallback or of the
+emitted filename generally.
+
+---
+
+## CORPUS-AMBIGUITY-005 — does the default `h=` name headers the message does not have?
+
+**Status: OPEN. Avoided by fixture choice; nothing in v1 depends on it.**
+
+§10.3 gives the default `h=` as an unconditional list — "`From, Sender, Reply-To, To, Cc, Subject,
+Date, Message-ID, MIME-Version, Content-Type, Content-Transfer-Encoding`" — "plus `List-Unsubscribe`
+and `List-Unsubscribe-Post` **whenever present**". Only the last two are conditioned on presence,
+which reads as though the base list is not.
+
+Naming an absent header in `h=` is a real and deliberate technique (it prevents a relay from adding
+one), so the unconditional reading is not a slip. But the doctrine never says so, and the opposite
+reading — filter the base list to headers the message actually has — is the more common behaviour.
+
+**What the corpus does.** `dkim.02` and `dkim.03` carry every header of the base list, so their
+expectations are identical under both readings.
+
+**What must happen.** §10.3 should say. A discriminating case should then be added under a new id.
+
+---
+
+## CORPUS-GAP-001 — the frozen 70 contains no single-attachment collapse case
+
+**Status: recorded. Not fixable in v1 without breaking the frozen count.**
+
+§7.2 states "Empty levels always collapse — a multipart with one child is replaced by that child,
+recursively, before emission", and §23.2 lists the `mime.` category as "one per row of §7.2, plus
+empty-level collapse, plus `OrphanedInlineError`" — but §7.2 has exactly 12 rows and the category
+has exactly 12 cases, so there is no case left over to exercise the collapse.
+
+The natural collapse case is row 11 with a single attachment, where `M[ attachment ]` becomes the
+attachment itself and the message has no multipart wrapper at all. `mime.11` uses two attachments
+so that the row it is named for is what it actually tests.
+
+Adding a case would change the frozen 70, which this milestone may not do. The gap is recorded so
+that the next corpus revision adds it under a new id rather than rewriting `mime.11`.
+
+---
+
+## CORPUS-GAP-002 — the regenerated boundary is unspecified
+
+**Status: recorded. `bnd.02` preserves the catalog's permitted choice instead of inventing bytes.**
+
+The frozen catalog gives `bnd.02` the expectation `golden|throws:MP_BOUNDARY_COLLISION` with the
+note "regenerate or fail; never emit a colliding boundary". The doctrine does not say what boundary
+a regeneration produces: `deterministicContext` generates `--mp-b0`, `--mp-b1`, … in traversal
+order, and nothing defines the successor of a rejected boundary.
+
+Authoring a golden for the regenerating branch would therefore mean inventing implementation
+behaviour, which this milestone must not do.
+
+**What the corpus does.** `bnd.02` keeps both branches. The refusing branch expects
+`MP_BOUNDARY_COLLISION`. The regenerating branch expects success carrying the named invariant
+`generatedBoundaryAbsentFromAllPartContent` — which is exactly what the catalog's "never emit a
+colliding boundary" asserts — and no golden. The comparator passes on either branch and fails when
+neither holds, which `falsification.test.mjs` demonstrates.
+
+**What must happen.** If a future doctrine revision specifies the regeneration sequence, the
+alternative can collapse to a single golden under a new case id.

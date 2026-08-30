@@ -1,0 +1,1803 @@
+{
+  "_generated": "GENERATED FILE — DO NOT EDIT. Produced by tools/conformance/generate-manifest.mjs from the authored authority in conformance/v1/. Regenerate with `pnpm run conformance:manifest`. This manifest is derived; conformance/v1/cases, goldens and fixtures are the authority.",
+  "generationFormatVersion": "1.0.0",
+  "corpusVersion": 1,
+  "caseFormatVersion": "1.0.0",
+  "observationFormatVersion": "1.0.0",
+  "schemaVersion": "conformance-case-v1",
+  "schemas": [
+    {
+      "path": "schema/conformance-case-v1.schema.json",
+      "bytes": 12316,
+      "sha256": "ed8daf236d8748149d03bc965398bd1f115117f7a45206eef307b7bb4c96edee"
+    },
+    {
+      "path": "schema/observation-v1.schema.json",
+      "bytes": 3799,
+      "sha256": "70bea39cda9a9ec612ec3e8c881129e0dad9efc5d45f079af9d2d1e2f0b81475"
+    }
+  ],
+  "catalog": {
+    "path": "catalog/conformance-corpus.json",
+    "bytes": 12779,
+    "sha256": "6bbd595b338b001e0886c942fd49f7ed76da10ae6b54456bcab156b8f6467f55"
+  },
+  "caseCount": 70,
+  "categoryCounts": {
+    "addr": 6,
+    "bcc": 5,
+    "bnd": 2,
+    "cid": 4,
+    "cte": 6,
+    "dkim": 4,
+    "eai": 3,
+    "eol": 3,
+    "file": 6,
+    "fold": 5,
+    "inj": 5,
+    "mid": 3,
+    "mime": 12,
+    "uni": 6
+  },
+  "cases": [
+    {
+      "id": "addr.01",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.01.json",
+        "bytes": 983,
+        "sha256": "b16603c7ca95827c5128353b949c4903b077e6c30e0599f940a0a96bc4182aec"
+      },
+      "goldens": [
+        {
+          "path": "goldens/addr.01.eml",
+          "bytes": 256,
+          "sha256": "1598d6fd9720d7ac4b7534c5154a9e499ac90c64a7cbab45ca2bb9b482fc674e"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "addr.02",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.02.json",
+        "bytes": 900,
+        "sha256": "1180dc8b3bff7abef0c4d1a5cea3e9c91c2f1d5f343632494e26f77aa7217425"
+      },
+      "goldens": [
+        {
+          "path": "goldens/addr.02.eml",
+          "bytes": 262,
+          "sha256": "794cf4388cda9774fb0152bb87d3a1f44df2b52296424a66927abd0a138d2ac4"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "addr.03",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.03.json",
+        "bytes": 868,
+        "sha256": "d7925c71f9ba7669013bf7091eccd41495cdcce1d6e144feec724665a9e7e391"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "addr.04",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.04.json",
+        "bytes": 1121,
+        "sha256": "0995672df3b46ddee2a2b2eb0104ab53203c236e3d185eaa72a7a2938c8303d4"
+      },
+      "goldens": [
+        {
+          "path": "goldens/addr.04.eml",
+          "bytes": 250,
+          "sha256": "ba7e100efc62b0d709f3645ee24a846b1e50fef4d5a0402c79c72cc88b119831"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "addr.05",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.05.json",
+        "bytes": 936,
+        "sha256": "a79170f23e2ca413cdac1c2548dcfdc49bf991f119dddc5ea7b8a91d54e35b3d"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "addr.06",
+      "category": "addr",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/addr.06.json",
+        "bytes": 744,
+        "sha256": "9bd3c74ad2e50b78ce99067e11ea01e184aa04ae8a363a20a1d216fd7cff7c16"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bcc.01",
+      "category": "bcc",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bcc.01.json",
+        "bytes": 1396,
+        "sha256": "2cae7ae88e8e338c6749fa37d41a1ff4b530704361d5def537f4091dde6c39c8"
+      },
+      "goldens": [
+        {
+          "path": "goldens/bcc.01.eml",
+          "bytes": 267,
+          "sha256": "99fd30708f77f44c31d1363a50b815b195e95c56801598f102c75ddbe2c78f09"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bcc.02",
+      "category": "bcc",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bcc.02.json",
+        "bytes": 1100,
+        "sha256": "18a6237052cf43f467b4706020697a26bc68b40e82b37306d413002b8f53aaa9"
+      },
+      "goldens": [
+        {
+          "path": "goldens/bcc.02.eml",
+          "bytes": 220,
+          "sha256": "dda23eff61685b5af6fbdb5d7e0995dd20f1fcc412b7c454bc927957f4f7518a"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bcc.03",
+      "category": "bcc",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bcc.03.json",
+        "bytes": 1380,
+        "sha256": "0794675af39f2dae0f0110ba7d4617d5dda3ae16dd59c270d919820ebaa4c687"
+      },
+      "goldens": [
+        {
+          "path": "goldens/bcc.03.eml",
+          "bytes": 250,
+          "sha256": "646d9cdf3460e6b9c3f10d37b9f8d7b72f70f77d00f694674e2048be23c115ad"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CORPUS-AMBIGUITY-002"
+      ]
+    },
+    {
+      "id": "bcc.04",
+      "category": "bcc",
+      "operation": "toEml.archival",
+      "definition": {
+        "path": "cases/bcc.04.json",
+        "bytes": 1343,
+        "sha256": "a81e41254f3ee980b6c1a0bf3a9771abda7f1c5a5409724715695c8e3f463f0a"
+      },
+      "goldens": [
+        {
+          "path": "goldens/bcc.04.eml",
+          "bytes": 289,
+          "sha256": "5ca35ed058ca791df2d05732b1fe8079e32f35c690221283fc8edff20c07813d"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bcc.05",
+      "category": "bcc",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bcc.05.json",
+        "bytes": 927,
+        "sha256": "d52593a5072aba49fb026f4006e19076b7bed18a32f40c3167927562f07af41f"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bnd.01",
+      "category": "bnd",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bnd.01.json",
+        "bytes": 1545,
+        "sha256": "6e8e6dd51413901c043d7c138aab5930116a86ffc62152ad1c289815f9863afd"
+      },
+      "goldens": [
+        {
+          "path": "goldens/bnd.01.eml",
+          "bytes": 1174,
+          "sha256": "26554ced314ce00524f11a1cd0bebe72245e5d0158bc8bc4fad552765034c16c"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        },
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "bnd.02",
+      "category": "bnd",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/bnd.02.json",
+        "bytes": 1699,
+        "sha256": "20272f52ab3bbde95a3b99102f7f40e89d13e9ed529ce833ed0b79350574b072"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [
+        "generatedBoundaryAbsentFromAllPartContent"
+      ],
+      "unresolved": [
+        "CORPUS-GAP-002"
+      ]
+    },
+    {
+      "id": "cid.01",
+      "category": "cid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cid.01.json",
+        "bytes": 1253,
+        "sha256": "4bf2258bcd67599925df4a969f2b68fb76a332f767db158922ae75bcd3c967e4"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cid.01.eml",
+          "bytes": 639,
+          "sha256": "7fb64f862f0d6b4ef69dc614a98bba86ddcb9b8929ab39b336929e1300e548e0"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cid.02",
+      "category": "cid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cid.02.json",
+        "bytes": 1447,
+        "sha256": "07125167cef6137a4a78621d681f69714705733948c4e3b25dc654e8973e0b0e"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cid.02.eml",
+          "bytes": 645,
+          "sha256": "f84e454c05720a499b754dfd890644991ecb54f9865c9a2bb9823071794c62af"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cid.03",
+      "category": "cid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cid.03.json",
+        "bytes": 1236,
+        "sha256": "fc7f350e8d05218458d701d9f16d71ecfe82df388d4bbe7a45586c0d2008b441"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cid.03.eml",
+          "bytes": 613,
+          "sha256": "234846798c95f53961254a7d4244c1f898e2fac4bbe1a0eb6733de2630955f3a"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cid.04",
+      "category": "cid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cid.04.json",
+        "bytes": 1058,
+        "sha256": "94aa48018cde499a5e3e4937d7bd1021a81b8cda4d7dd57e41a64871885f3ad5"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cid.04.eml",
+          "bytes": 282,
+          "sha256": "b7f62a87c2da401ff29f5b2daafb2f68a2175725cac88f31b46ebce3172b8bf3"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.01",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.01.json",
+        "bytes": 805,
+        "sha256": "06f70a6b94079c680738105724e20870a42ed6f2067753cfdcc2bdd34f718df2"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.01.eml",
+          "bytes": 258,
+          "sha256": "cc3cbe7a26c096b44b1290d639cadad7a4ac5582df8ceae510ed80daca045717"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.02",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.02.json",
+        "bytes": 908,
+        "sha256": "92b17661ac6d4ab7380a3fb75f452661948c401254521851fcd0f208372634bf"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.02.eml",
+          "bytes": 280,
+          "sha256": "3d93c63d21ec96c2abbc7a0f177b46f8c0273a200c4b4cb68afb9ecd633daf1f"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.03",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.03.json",
+        "bytes": 911,
+        "sha256": "f3e9442dfd56bbc3cf1ef289c5d669894897dce5695c419369a4513c5f45fe34"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.03.eml",
+          "bytes": 280,
+          "sha256": "be8da738fff976c64886de2a7c14e1ca5f37565e7ca380e3e09b35d43a41e30c"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.04",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.04.json",
+        "bytes": 1097,
+        "sha256": "4b6c01591d56acf48157ad454e78e854184a0f52547e0cd886cc9f90600dc602"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.04.eml",
+          "bytes": 889,
+          "sha256": "4bcfb9b5f5824b9ee513dcced5faa31f0cf2a80e7183d69685f5ccb6f914eb4f"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/octets-256.bin",
+          "bytes": 256,
+          "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.05",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.05.json",
+        "bytes": 2191,
+        "sha256": "8da833422eae6f49b90fc133fdd367d5691a8fb09700b0449c41376129e1c62c"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.05.eml",
+          "bytes": 1498,
+          "sha256": "f32bde93a3f9cc6dded1a7e16d378a6cbbb48720f4a701f072c12e1df1eaa8d4"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "cte.06",
+      "category": "cte",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/cte.06.json",
+        "bytes": 1154,
+        "sha256": "0e18094c4b88b8aad28e5cf024c7691631007bb42a4fd005334e6eb62e52a667"
+      },
+      "goldens": [
+        {
+          "path": "goldens/cte.06.eml",
+          "bytes": 256,
+          "sha256": "602ce3426f9e261f3fa54394dee11d9160f5f7735731a2d0d247fdc5e52a91c2"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CONTRADICTION-001"
+      ]
+    },
+    {
+      "id": "dkim.01",
+      "category": "dkim",
+      "operation": "invariant",
+      "definition": {
+        "path": "cases/dkim.01.json",
+        "bytes": 1630,
+        "sha256": "a12c585cee450bb967e7be010b76e90bb779f60a678155bbce70fc3ab0fa63be"
+      },
+      "goldens": [],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        },
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [
+        "serializationByteIdenticalAcrossRuns"
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "dkim.02",
+      "category": "dkim",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/dkim.02.json",
+        "bytes": 2268,
+        "sha256": "1968928dddd054897d0f22ef03f493e39d3e8af251d96cad84d3fa78ecbaf9b7"
+      },
+      "goldens": [
+        {
+          "path": "goldens/dkim.02.eml",
+          "bytes": 495,
+          "sha256": "797f55fd798399ff79d0eb4e6c8bbba8d0fc7e2a3a4a43010607d1056f9783fc"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/dkim.02.relaxed-body.txt",
+          "bytes": 103,
+          "sha256": "76794624b735c1da34469dd069e0f6687c98819607e20ce08963e7446cb1bb87"
+        },
+        {
+          "path": "fixtures/dkim.02.relaxed-headers.txt",
+          "bytes": 371,
+          "sha256": "5cc6d504e12bf925d2568f3fb8f6b56c4f5d11c5df15459a798976bad1728a91"
+        }
+      ],
+      "invariants": [
+        "dkimRelaxedBodyCanonicalization",
+        "dkimRelaxedHeaderCanonicalization"
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "dkim.03",
+      "category": "dkim",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/dkim.03.json",
+        "bytes": 2148,
+        "sha256": "583417d811bd41dea657bf9babda53ee843e0907b6dfdb8a903b050b574afd05"
+      },
+      "goldens": [
+        {
+          "path": "goldens/dkim.03.eml",
+          "bytes": 455,
+          "sha256": "5ad2973cfc5eeb2dd7826d852ead7229b77e48f6bb8d9982b7eca97a87c4598a"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [
+        "dkimDefaultSignedHeaderList"
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "dkim.04",
+      "category": "dkim",
+      "operation": "invariant",
+      "definition": {
+        "path": "cases/dkim.04.json",
+        "bytes": 1312,
+        "sha256": "4c43fb46c54759672377722f955889a49bd121c219b86f30af4af2b0e160c68a"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [
+        "submissionBytesIdenticalToPreparedBytes"
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "eai.01",
+      "category": "eai",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eai.01.json",
+        "bytes": 826,
+        "sha256": "e85727545f9c5ef2795b854060b979ef51365e7ad1156a250f3566d315f31d6a"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "eai.02",
+      "category": "eai",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eai.02.json",
+        "bytes": 880,
+        "sha256": "8815ff615e1296a5e3163fe68a2552488f0860f6daee87f3b8672ba8a7cd1974"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CONTRADICTION-001"
+      ]
+    },
+    {
+      "id": "eai.03",
+      "category": "eai",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eai.03.json",
+        "bytes": 993,
+        "sha256": "cdbe3fe59a51b08a5ff7ce72427d38918cb0d394fdbc53b70d5c3b7e0083b524"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CONTRADICTION-001"
+      ]
+    },
+    {
+      "id": "eol.01",
+      "category": "eol",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eol.01.json",
+        "bytes": 925,
+        "sha256": "67ef47cb4efb98c96e1a674717a13377e05b1ee3a1a36c8aef66c21692444ba3"
+      },
+      "goldens": [
+        {
+          "path": "goldens/eol.01.eml",
+          "bytes": 271,
+          "sha256": "dbd509f8181fd7e8ee372b3922f8ad54275b0cc33f589aff10c5a352362b894c"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "eol.02",
+      "category": "eol",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eol.02.json",
+        "bytes": 798,
+        "sha256": "3a0b194a54698aa616e27fcab97fdca03af7d9fdbcd4686a23d0f24abfc9882e"
+      },
+      "goldens": [
+        {
+          "path": "goldens/eol.02.eml",
+          "bytes": 259,
+          "sha256": "a363b214cce15c19365f56a49bddc4fc58b404a2de8b719b35299810e8719794"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "eol.03",
+      "category": "eol",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/eol.03.json",
+        "bytes": 1059,
+        "sha256": "896401feeb00afbca6e94eab9b46ad65bb0518ea4bda86fd93e5fe6361423bc6"
+      },
+      "goldens": [
+        {
+          "path": "goldens/eol.03.eml",
+          "bytes": 260,
+          "sha256": "37bb490a6ee02fdbb2f5c0425e679c5a03f4492e6e97b105708bb5ba6daac3b1"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "file.01",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.01.json",
+        "bytes": 1318,
+        "sha256": "125aa572f07b36889331209992b6a961c045633620139bbe22422d2bcfb4a17a"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.01.eml",
+          "bytes": 560,
+          "sha256": "c32b7fe5d3773283c33ff471d27c1f4a5716af6108117e93e4a353c93592d1e5"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "file.02",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.02.json",
+        "bytes": 1431,
+        "sha256": "aa77082c0c73e8b211ba511361e7310d9d5e8a135596e5a77525a5102b6ed7c6"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.02.eml",
+          "bytes": 632,
+          "sha256": "7c9795e692075a4b75324ac5ec51b4b639a59d236c37218345500424ace307d6"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "file.03",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.03.json",
+        "bytes": 1196,
+        "sha256": "c1f86dbc4f5fcbb307f4491cacf0ab2e25f418a8bbd96a045ba1676f31457c29"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.03.eml",
+          "bytes": 574,
+          "sha256": "82a6afcb711e7c221e7f86f5216d8e8291e1f128d7310f6d6c1a437d3782c98c"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "file.04",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.04.json",
+        "bytes": 1346,
+        "sha256": "17149f612cc22e42b49807fd2b007286ce3690adb621536a78c11a180648fdeb"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.04.eml",
+          "bytes": 688,
+          "sha256": "75ce59ca8697b697e2f049be58c97a88d959313e6792d307d974862bec25dcdb"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "file.05",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.05.json",
+        "bytes": 1746,
+        "sha256": "6df42fc1fdd9df8791fcd172cdd3f15d14828d55bce961eeca96c05b0f133c95"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.05.eml",
+          "bytes": 988,
+          "sha256": "2289a6da3ab1b327d9e4ad63b3cd053636c7041d8ae7a8c783d55477e7e89895"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CORPUS-AMBIGUITY-004"
+      ]
+    },
+    {
+      "id": "file.06",
+      "category": "file",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/file.06.json",
+        "bytes": 1408,
+        "sha256": "0313b14ff0d3c9b4444badd344c3e13b002a27f59394d1adc93dc09eb73c31d5"
+      },
+      "goldens": [
+        {
+          "path": "goldens/file.06.eml",
+          "bytes": 621,
+          "sha256": "6b268fe8f6b0e03d72d19495932f78bdbb1eb28601e55888a36edef525891411"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "fold.01",
+      "category": "fold",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/fold.01.json",
+        "bytes": 1140,
+        "sha256": "2dbf6e5179ded67f40a31118b613111d1c603bc7df5ecefabb48371930cd786f"
+      },
+      "goldens": [
+        {
+          "path": "goldens/fold.01.eml",
+          "bytes": 428,
+          "sha256": "2eb63730371c47ef18cc2d3b48421be5488b3354cb788a0d6693cf2e92a8a18c"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "fold.02",
+      "category": "fold",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/fold.02.json",
+        "bytes": 1087,
+        "sha256": "c98d41420afb4712478399d81aec528c5e841d7e7da4dd12ef9447984159000a"
+      },
+      "goldens": [
+        {
+          "path": "goldens/fold.02.eml",
+          "bytes": 424,
+          "sha256": "a1f628d9a0efa1e40dae39e3762564ecf517f23eb43d7f0cf9ecc47cb2d5a191"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "fold.03",
+      "category": "fold",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/fold.03.json",
+        "bytes": 1899,
+        "sha256": "e5ff9272ddf534521d453117314cd839b72c88e211ccdfb2f0031bd3a3420ed3"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "fold.04",
+      "category": "fold",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/fold.04.json",
+        "bytes": 920,
+        "sha256": "b3c304ebf2bea77cfd63e44af4a99317aebffb4c8440f0f15206c867bea4af3b"
+      },
+      "goldens": [
+        {
+          "path": "goldens/fold.04.eml",
+          "bytes": 312,
+          "sha256": "9a18a4eef698ce4c959de02db4954aae22429c5143ba9049ae33833bada962bc"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "fold.05",
+      "category": "fold",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/fold.05.json",
+        "bytes": 1913,
+        "sha256": "a00febdea215af334b2998e0f51719228308f95a2cf98119a87811f870700618"
+      },
+      "goldens": [
+        {
+          "path": "goldens/fold.05.eml",
+          "bytes": 1232,
+          "sha256": "621ed47aaae5b2c37db1a5629d89c1bbfe93002b7fd4eff0209733ca084e01e4"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "inj.01",
+      "category": "inj",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/inj.01.json",
+        "bytes": 934,
+        "sha256": "739a7e5434ae378db032ed2da6a4e0a6cc86074bd358348becdafb4111b64d66"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "inj.02",
+      "category": "inj",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/inj.02.json",
+        "bytes": 806,
+        "sha256": "896e2316cb2d421dec4b636c9d76df869c36836338bb9380a94f1989cfb91d4e"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "inj.03",
+      "category": "inj",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/inj.03.json",
+        "bytes": 890,
+        "sha256": "aabbf23787b79ac24ea96a1db7e60227659e57febd1cf7d27ad4fdfaa0b90ab3"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "inj.04",
+      "category": "inj",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/inj.04.json",
+        "bytes": 986,
+        "sha256": "b4f038099a4b6fc1462ebcfe97c03a898da44602f925c56e64b2200abf3f96ab"
+      },
+      "goldens": [],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "inj.05",
+      "category": "inj",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/inj.05.json",
+        "bytes": 1040,
+        "sha256": "c88cd9678ea98979bc220928ece7fe3ba94033b022921d13244493082b988f1b"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mid.01",
+      "category": "mid",
+      "operation": "invariant",
+      "definition": {
+        "path": "cases/mid.01.json",
+        "bytes": 1261,
+        "sha256": "c606b5bc9992fa51827783375d846392f25c7e675044938c3fcf5b1faf230e91"
+      },
+      "goldens": [],
+      "fixtures": [],
+      "invariants": [
+        "messageIdStableAcrossSerializations"
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "mid.02",
+      "category": "mid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mid.02.json",
+        "bytes": 1089,
+        "sha256": "873076f6f8b644daf27737625c57e5ba8d259636b0923b44bb06e87354fe9290"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mid.02.eml",
+          "bytes": 251,
+          "sha256": "3030a8e14553e3ba948d80522541d5aed231dbe4d2d32d715265c2d2c8fde9d2"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mid.03",
+      "category": "mid",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mid.03.json",
+        "bytes": 1011,
+        "sha256": "f0bf958f965363dbb7b0b56b73d6cce76f1a5b29b8e6a61c2740824dec60cbff"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mid.03.eml",
+          "bytes": 253,
+          "sha256": "cfda33760e130beda2e6b46b9d846816c026a91561afb337106f08f156587b45"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.01",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.01.json",
+        "bytes": 957,
+        "sha256": "f346cb981dd5c24d1d581255593de2f8284f7263abed0c1c40cdb211338ba032"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.01.eml",
+          "bytes": 247,
+          "sha256": "909df25f2f47695b89474ee6854c54199581322f7a3a73a84e8d77c7dfdfbc90"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.02",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.02.json",
+        "bytes": 1107,
+        "sha256": "54b8cfefd8536ea1e90991f4c1f089107a561135d8b76e4ad63e9cd990d42f21"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.02.eml",
+          "bytes": 253,
+          "sha256": "979d0e414966921947fbeff3f4501a164aad2666bdf8a45fec6c03e5043f77da"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.03",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.03.json",
+        "bytes": 1035,
+        "sha256": "fd269b83299c2c869f318b666d8702028ccf1a4691aebb80d205baf7fb7bdc27"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.03.eml",
+          "bytes": 464,
+          "sha256": "4eee603afb5fb78d220e8b37b7114186133c5ff72523601f3bfc7142a7ad2b9d"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.04",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.04.json",
+        "bytes": 1217,
+        "sha256": "58a0bb560a3780230fc0edfb84c981dc4937c5a5e933d581db295b4b5581d9f2"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.04.eml",
+          "bytes": 639,
+          "sha256": "7fb64f862f0d6b4ef69dc614a98bba86ddcb9b8929ab39b336929e1300e548e0"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.05",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.05.json",
+        "bytes": 1196,
+        "sha256": "a21ed638ba12227f6bcdda7f97316a96ffb8c873cbc89898e00bda5c5d823141"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.05.eml",
+          "bytes": 850,
+          "sha256": "3428e27b3d2b30c3967306f8e14a154c61614d95416328d9158cf509616c83c3"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.06",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.06.json",
+        "bytes": 1166,
+        "sha256": "15fe46cfa5e7a03a872909501beb98a9a12f396191016a341cfd9eecd27751e3"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.06.eml",
+          "bytes": 553,
+          "sha256": "14d9d8232178a2ec66d3bf56dd8d19c4acc69f26bcaa3f2aa5b5e37e33b94210"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.07",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.07.json",
+        "bytes": 1289,
+        "sha256": "02e7f6c098490317028fc58874bfd5449ec860bcadc123330e4e2f145d4fffb5"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.07.eml",
+          "bytes": 945,
+          "sha256": "1f03d4ba5d3a54202148d0b5f167aeab709f9924d91ba33f6da4bd8d6be605ba"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        },
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.08",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.08.json",
+        "bytes": 1363,
+        "sha256": "c58d22c20ae140efff0fa3aba1f691ed754639f97990b2134c2efdeba2458986"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.08.eml",
+          "bytes": 1156,
+          "sha256": "d71ef2f3a847e40e54df5a620273161f6692cfc46adb039a6b4ef3e5c50fd7e4"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        },
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.09",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.09.json",
+        "bytes": 1538,
+        "sha256": "457320d998ea750e032cd64eb2dbac321cadee7589f7dd6e869cb3597a9ca430"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.09.eml",
+          "bytes": 818,
+          "sha256": "02dfde8c3295fa704f206b827e5cea27b6ca85161f0bc0d7ffcc1e2e4de79d0f"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.10",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.10.json",
+        "bytes": 1556,
+        "sha256": "7f9ab74b89b080b1c8154c087bc3f1f7cb002dedbc45cadec6af62468b8711fe"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.10.eml",
+          "bytes": 1620,
+          "sha256": "600ff164e4cd4617f54db39ba6c9bef519cb4d64ef3011ffdf0ae95366c79168"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.11",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.11.json",
+        "bytes": 1468,
+        "sha256": "f847b0f8b66ed1667342c45c658862cc811ff3c00ffb40a36a325ea1916ef7d6"
+      },
+      "goldens": [
+        {
+          "path": "goldens/mime.11.eml",
+          "bytes": 638,
+          "sha256": "05381c4003bb61426a418e7c79f336aa2acceb1b9677f1773c7717e6ab12eb63"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "fixtures/document.bin",
+          "bytes": 30,
+          "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "mime.12",
+      "category": "mime",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/mime.12.json",
+        "bytes": 953,
+        "sha256": "389f7023476acf3056999b845156c818fd4815f1879ccc806123b65e6199ba70"
+      },
+      "goldens": [],
+      "fixtures": [
+        {
+          "path": "fixtures/logo.png",
+          "bytes": 68,
+          "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+        }
+      ],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.01",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.01.json",
+        "bytes": 1015,
+        "sha256": "1c6cedf4d3df8669ab496c717a7812c174cac6108c4c2bc68667740564c35703"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.01.eml",
+          "bytes": 263,
+          "sha256": "94f0edd95a96f2034a718991bc5c61e87c7eabbfb77248b41b281d42059c53b3"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.02",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.02.json",
+        "bytes": 1073,
+        "sha256": "70f3c79432efed10a647dc408ff17f84fefc15a865f0be7f3e3b7c22d1dae7d8"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.02.eml",
+          "bytes": 256,
+          "sha256": "1598d6fd9720d7ac4b7534c5154a9e499ac90c64a7cbab45ca2bb9b482fc674e"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.03",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.03.json",
+        "bytes": 1368,
+        "sha256": "3eb74ffdbbb7ab9fd09816d6bf6cd55707e21626862fdbd5aa3085f61a1bdb9d"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.03.eml",
+          "bytes": 350,
+          "sha256": "17e4d1674ebc91104cc83438a68c04ba467f3f40afe21d76ef8f9eb243fc3917"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.04",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.04.json",
+        "bytes": 1054,
+        "sha256": "436eead415e7fd2ff77468fe3c9cb56f47ca1ba1caa85b257a160fbb037234a9"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.04.eml",
+          "bytes": 347,
+          "sha256": "2d3f081640f8d40d981b45b62485102e911e43c1ed62f5680eede6dff84b2cea"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.05",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.05.json",
+        "bytes": 1019,
+        "sha256": "7f6bfbd166e7f930947dd10118166bae7c8e4f2ea346ed9d34b5eee711d3977e"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.05.eml",
+          "bytes": 252,
+          "sha256": "a1c94fe981957a15f4ba80221b15f43b6bcf503111ba310906e732922536610a"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": []
+    },
+    {
+      "id": "uni.06",
+      "category": "uni",
+      "operation": "serialize",
+      "definition": {
+        "path": "cases/uni.06.json",
+        "bytes": 1002,
+        "sha256": "703f31af2c7bf102617d4ca99b54d9347a20df9f4930155345b89c4418bfea46"
+      },
+      "goldens": [
+        {
+          "path": "goldens/uni.06.eml",
+          "bytes": 243,
+          "sha256": "6e1c5dc904b2230f66c5c35c59ef99d0885cc9226bbc617ad4e1318ebb2669a7"
+        }
+      ],
+      "fixtures": [],
+      "invariants": [],
+      "unresolved": [
+        "CONTRADICTION-001"
+      ]
+    }
+  ],
+  "goldens": [
+    {
+      "path": "goldens/addr.01.eml",
+      "bytes": 256,
+      "sha256": "1598d6fd9720d7ac4b7534c5154a9e499ac90c64a7cbab45ca2bb9b482fc674e"
+    },
+    {
+      "path": "goldens/addr.02.eml",
+      "bytes": 262,
+      "sha256": "794cf4388cda9774fb0152bb87d3a1f44df2b52296424a66927abd0a138d2ac4"
+    },
+    {
+      "path": "goldens/addr.04.eml",
+      "bytes": 250,
+      "sha256": "ba7e100efc62b0d709f3645ee24a846b1e50fef4d5a0402c79c72cc88b119831"
+    },
+    {
+      "path": "goldens/bcc.01.eml",
+      "bytes": 267,
+      "sha256": "99fd30708f77f44c31d1363a50b815b195e95c56801598f102c75ddbe2c78f09"
+    },
+    {
+      "path": "goldens/bcc.02.eml",
+      "bytes": 220,
+      "sha256": "dda23eff61685b5af6fbdb5d7e0995dd20f1fcc412b7c454bc927957f4f7518a"
+    },
+    {
+      "path": "goldens/bcc.03.eml",
+      "bytes": 250,
+      "sha256": "646d9cdf3460e6b9c3f10d37b9f8d7b72f70f77d00f694674e2048be23c115ad"
+    },
+    {
+      "path": "goldens/bcc.04.eml",
+      "bytes": 289,
+      "sha256": "5ca35ed058ca791df2d05732b1fe8079e32f35c690221283fc8edff20c07813d"
+    },
+    {
+      "path": "goldens/bnd.01.eml",
+      "bytes": 1174,
+      "sha256": "26554ced314ce00524f11a1cd0bebe72245e5d0158bc8bc4fad552765034c16c"
+    },
+    {
+      "path": "goldens/cid.01.eml",
+      "bytes": 639,
+      "sha256": "7fb64f862f0d6b4ef69dc614a98bba86ddcb9b8929ab39b336929e1300e548e0"
+    },
+    {
+      "path": "goldens/cid.02.eml",
+      "bytes": 645,
+      "sha256": "f84e454c05720a499b754dfd890644991ecb54f9865c9a2bb9823071794c62af"
+    },
+    {
+      "path": "goldens/cid.03.eml",
+      "bytes": 613,
+      "sha256": "234846798c95f53961254a7d4244c1f898e2fac4bbe1a0eb6733de2630955f3a"
+    },
+    {
+      "path": "goldens/cid.04.eml",
+      "bytes": 282,
+      "sha256": "b7f62a87c2da401ff29f5b2daafb2f68a2175725cac88f31b46ebce3172b8bf3"
+    },
+    {
+      "path": "goldens/cte.01.eml",
+      "bytes": 258,
+      "sha256": "cc3cbe7a26c096b44b1290d639cadad7a4ac5582df8ceae510ed80daca045717"
+    },
+    {
+      "path": "goldens/cte.02.eml",
+      "bytes": 280,
+      "sha256": "3d93c63d21ec96c2abbc7a0f177b46f8c0273a200c4b4cb68afb9ecd633daf1f"
+    },
+    {
+      "path": "goldens/cte.03.eml",
+      "bytes": 280,
+      "sha256": "be8da738fff976c64886de2a7c14e1ca5f37565e7ca380e3e09b35d43a41e30c"
+    },
+    {
+      "path": "goldens/cte.04.eml",
+      "bytes": 889,
+      "sha256": "4bcfb9b5f5824b9ee513dcced5faa31f0cf2a80e7183d69685f5ccb6f914eb4f"
+    },
+    {
+      "path": "goldens/cte.05.eml",
+      "bytes": 1498,
+      "sha256": "f32bde93a3f9cc6dded1a7e16d378a6cbbb48720f4a701f072c12e1df1eaa8d4"
+    },
+    {
+      "path": "goldens/cte.06.eml",
+      "bytes": 256,
+      "sha256": "602ce3426f9e261f3fa54394dee11d9160f5f7735731a2d0d247fdc5e52a91c2"
+    },
+    {
+      "path": "goldens/dkim.02.eml",
+      "bytes": 495,
+      "sha256": "797f55fd798399ff79d0eb4e6c8bbba8d0fc7e2a3a4a43010607d1056f9783fc"
+    },
+    {
+      "path": "goldens/dkim.03.eml",
+      "bytes": 455,
+      "sha256": "5ad2973cfc5eeb2dd7826d852ead7229b77e48f6bb8d9982b7eca97a87c4598a"
+    },
+    {
+      "path": "goldens/eol.01.eml",
+      "bytes": 271,
+      "sha256": "dbd509f8181fd7e8ee372b3922f8ad54275b0cc33f589aff10c5a352362b894c"
+    },
+    {
+      "path": "goldens/eol.02.eml",
+      "bytes": 259,
+      "sha256": "a363b214cce15c19365f56a49bddc4fc58b404a2de8b719b35299810e8719794"
+    },
+    {
+      "path": "goldens/eol.03.eml",
+      "bytes": 260,
+      "sha256": "37bb490a6ee02fdbb2f5c0425e679c5a03f4492e6e97b105708bb5ba6daac3b1"
+    },
+    {
+      "path": "goldens/file.01.eml",
+      "bytes": 560,
+      "sha256": "c32b7fe5d3773283c33ff471d27c1f4a5716af6108117e93e4a353c93592d1e5"
+    },
+    {
+      "path": "goldens/file.02.eml",
+      "bytes": 632,
+      "sha256": "7c9795e692075a4b75324ac5ec51b4b639a59d236c37218345500424ace307d6"
+    },
+    {
+      "path": "goldens/file.03.eml",
+      "bytes": 574,
+      "sha256": "82a6afcb711e7c221e7f86f5216d8e8291e1f128d7310f6d6c1a437d3782c98c"
+    },
+    {
+      "path": "goldens/file.04.eml",
+      "bytes": 688,
+      "sha256": "75ce59ca8697b697e2f049be58c97a88d959313e6792d307d974862bec25dcdb"
+    },
+    {
+      "path": "goldens/file.05.eml",
+      "bytes": 988,
+      "sha256": "2289a6da3ab1b327d9e4ad63b3cd053636c7041d8ae7a8c783d55477e7e89895"
+    },
+    {
+      "path": "goldens/file.06.eml",
+      "bytes": 621,
+      "sha256": "6b268fe8f6b0e03d72d19495932f78bdbb1eb28601e55888a36edef525891411"
+    },
+    {
+      "path": "goldens/fold.01.eml",
+      "bytes": 428,
+      "sha256": "2eb63730371c47ef18cc2d3b48421be5488b3354cb788a0d6693cf2e92a8a18c"
+    },
+    {
+      "path": "goldens/fold.02.eml",
+      "bytes": 424,
+      "sha256": "a1f628d9a0efa1e40dae39e3762564ecf517f23eb43d7f0cf9ecc47cb2d5a191"
+    },
+    {
+      "path": "goldens/fold.04.eml",
+      "bytes": 312,
+      "sha256": "9a18a4eef698ce4c959de02db4954aae22429c5143ba9049ae33833bada962bc"
+    },
+    {
+      "path": "goldens/fold.05.eml",
+      "bytes": 1232,
+      "sha256": "621ed47aaae5b2c37db1a5629d89c1bbfe93002b7fd4eff0209733ca084e01e4"
+    },
+    {
+      "path": "goldens/mid.02.eml",
+      "bytes": 251,
+      "sha256": "3030a8e14553e3ba948d80522541d5aed231dbe4d2d32d715265c2d2c8fde9d2"
+    },
+    {
+      "path": "goldens/mid.03.eml",
+      "bytes": 253,
+      "sha256": "cfda33760e130beda2e6b46b9d846816c026a91561afb337106f08f156587b45"
+    },
+    {
+      "path": "goldens/mime.01.eml",
+      "bytes": 247,
+      "sha256": "909df25f2f47695b89474ee6854c54199581322f7a3a73a84e8d77c7dfdfbc90"
+    },
+    {
+      "path": "goldens/mime.02.eml",
+      "bytes": 253,
+      "sha256": "979d0e414966921947fbeff3f4501a164aad2666bdf8a45fec6c03e5043f77da"
+    },
+    {
+      "path": "goldens/mime.03.eml",
+      "bytes": 464,
+      "sha256": "4eee603afb5fb78d220e8b37b7114186133c5ff72523601f3bfc7142a7ad2b9d"
+    },
+    {
+      "path": "goldens/mime.04.eml",
+      "bytes": 639,
+      "sha256": "7fb64f862f0d6b4ef69dc614a98bba86ddcb9b8929ab39b336929e1300e548e0"
+    },
+    {
+      "path": "goldens/mime.05.eml",
+      "bytes": 850,
+      "sha256": "3428e27b3d2b30c3967306f8e14a154c61614d95416328d9158cf509616c83c3"
+    },
+    {
+      "path": "goldens/mime.06.eml",
+      "bytes": 553,
+      "sha256": "14d9d8232178a2ec66d3bf56dd8d19c4acc69f26bcaa3f2aa5b5e37e33b94210"
+    },
+    {
+      "path": "goldens/mime.07.eml",
+      "bytes": 945,
+      "sha256": "1f03d4ba5d3a54202148d0b5f167aeab709f9924d91ba33f6da4bd8d6be605ba"
+    },
+    {
+      "path": "goldens/mime.08.eml",
+      "bytes": 1156,
+      "sha256": "d71ef2f3a847e40e54df5a620273161f6692cfc46adb039a6b4ef3e5c50fd7e4"
+    },
+    {
+      "path": "goldens/mime.09.eml",
+      "bytes": 818,
+      "sha256": "02dfde8c3295fa704f206b827e5cea27b6ca85161f0bc0d7ffcc1e2e4de79d0f"
+    },
+    {
+      "path": "goldens/mime.10.eml",
+      "bytes": 1620,
+      "sha256": "600ff164e4cd4617f54db39ba6c9bef519cb4d64ef3011ffdf0ae95366c79168"
+    },
+    {
+      "path": "goldens/mime.11.eml",
+      "bytes": 638,
+      "sha256": "05381c4003bb61426a418e7c79f336aa2acceb1b9677f1773c7717e6ab12eb63"
+    },
+    {
+      "path": "goldens/uni.01.eml",
+      "bytes": 263,
+      "sha256": "94f0edd95a96f2034a718991bc5c61e87c7eabbfb77248b41b281d42059c53b3"
+    },
+    {
+      "path": "goldens/uni.02.eml",
+      "bytes": 256,
+      "sha256": "1598d6fd9720d7ac4b7534c5154a9e499ac90c64a7cbab45ca2bb9b482fc674e"
+    },
+    {
+      "path": "goldens/uni.03.eml",
+      "bytes": 350,
+      "sha256": "17e4d1674ebc91104cc83438a68c04ba467f3f40afe21d76ef8f9eb243fc3917"
+    },
+    {
+      "path": "goldens/uni.04.eml",
+      "bytes": 347,
+      "sha256": "2d3f081640f8d40d981b45b62485102e911e43c1ed62f5680eede6dff84b2cea"
+    },
+    {
+      "path": "goldens/uni.05.eml",
+      "bytes": 252,
+      "sha256": "a1c94fe981957a15f4ba80221b15f43b6bcf503111ba310906e732922536610a"
+    },
+    {
+      "path": "goldens/uni.06.eml",
+      "bytes": 243,
+      "sha256": "6e1c5dc904b2230f66c5c35c59ef99d0885cc9226bbc617ad4e1318ebb2669a7"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "fixtures/dkim.02.relaxed-body.txt",
+      "bytes": 103,
+      "sha256": "76794624b735c1da34469dd069e0f6687c98819607e20ce08963e7446cb1bb87"
+    },
+    {
+      "path": "fixtures/dkim.02.relaxed-headers.txt",
+      "bytes": 371,
+      "sha256": "5cc6d504e12bf925d2568f3fb8f6b56c4f5d11c5df15459a798976bad1728a91"
+    },
+    {
+      "path": "fixtures/document.bin",
+      "bytes": 30,
+      "sha256": "e392163dc7d1884399e4eac7b7be55cc50a49235ce2aacaf6e4b2c7ee4838418"
+    },
+    {
+      "path": "fixtures/logo.png",
+      "bytes": 68,
+      "sha256": "2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11"
+    },
+    {
+      "path": "fixtures/octets-256.bin",
+      "bytes": 256,
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+    }
+  ]
+}
