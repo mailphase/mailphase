@@ -1,0 +1,28 @@
+# Mailphase implementation monorepo — Git content attributes.
+#
+# The conformance goldens are byte authority (conformance/v1/README.md). Git must
+# never translate, normalize, merge or diff-munge them: a golden that Git rewrote
+# is no longer the authored expectation.
+
+# Default: text files are stored with LF in the repository and checked out with LF
+# on every platform, so a Windows checkout cannot introduce CRLF into source.
+* text=auto eol=lf
+
+# ---------------------------------------------------------------------------
+# Byte-exact authority. `-text` disables ALL end-of-line conversion in both
+# directions and marks the path binary for diff/merge purposes.
+# ---------------------------------------------------------------------------
+conformance/v1/goldens/**   -text -eol -diff -merge
+conformance/v1/fixtures/**  -text -eol -diff -merge
+*.eml                       -text -eol -diff -merge
+*.bin                       -text -eol -diff -merge
+
+# Generated artifacts are still text, but should not be offered for merge:
+# they are regenerated from authored authority instead of resolved by hand.
+conformance/v1/manifest.generated.json   text eol=lf -merge
+
+# Lockfile: text, never merged by hand.
+pnpm-lock.yaml              text eol=lf -merge linguist-generated=true
+
+# Imported research authority is stored verbatim.
+research/**                 text eol=lf -merge

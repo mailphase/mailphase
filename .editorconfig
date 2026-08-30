@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Golden bytes and fixtures are authority, not source. No editor may touch them.
+[conformance/v1/goldens/**]
+end_of_line = unset
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+[conformance/v1/fixtures/**]
+end_of_line = unset
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+[*.eml]
+end_of_line = unset
+insert_final_newline = false
+trim_trailing_whitespace = false

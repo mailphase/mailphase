@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output (no runtime implementation exists yet; kept so it can never be committed)
+dist/
+build/
+*.tsbuildinfo
+
+# Package tarballs produced by pack verification
+*.tgz
+
+# Derived, non-authoritative staging of the language-neutral corpus into the
+# @mailphase/conformance package. The authority is conformance/v1/.
+packages/conformance/corpus/
+
+# Conformance runner output. Observations are transient evidence about one
+# implementation run and are never committed (they would masquerade as authority).
+*.observation.json
+observations/
+.conformance-report.json
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local environment
+.env
+.env.*
+!.env.example
