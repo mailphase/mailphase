@@ -30,7 +30,14 @@ function makeConsumer(type) {
     `${JSON.stringify({ name: `consumer-${type}`, private: true, version: "0.0.0", type }, null, 2)}\n`,
   );
   mkdirSync(join(dir, "node_modules", "@mailphase"), { recursive: true });
-  symlinkSync(MESSAGE_PACKAGE, join(dir, "node_modules", "@mailphase", "message"), "dir");
+  // Directory symlinks require Developer Mode or elevated privileges on Windows. A junction has
+  // the same package-resolution semantics for this local directory link and is available to an
+  // ordinary process, so the smoke test remains runnable on every supported development host.
+  symlinkSync(
+    MESSAGE_PACKAGE,
+    join(dir, "node_modules", "@mailphase", "message"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
   return dir;
 }
 

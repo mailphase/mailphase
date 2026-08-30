@@ -15,6 +15,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @mailphase/message run build",
+    "build:verify-determinism": "node tools/workspace/check-build-determinism.mjs",
     "typecheck": "pnpm --filter @mailphase/message run typecheck",
     "workspace:policy": "node tools/workspace/check-dependency-policy.mjs",
     "signatures:verify": "node tools/workspace/check-public-signatures.mjs",
@@ -25,6 +26,9 @@
     "conformance:compare": "node tools/conformance/compare.mjs",
     "pack:verify": "node tools/workspace/check-package-contents.mjs",
     "test": "node --test tools/conformance/test/*.test.mjs tools/conformance/typescript/test/*.test.mjs tools/workspace/test/*.test.mjs",
-    "verify": "pnpm run workspace:policy && pnpm run typecheck && pnpm run build && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
+    "verify": "pnpm run workspace:policy && pnpm run typecheck && pnpm run build && pnpm run build:verify-determinism && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }

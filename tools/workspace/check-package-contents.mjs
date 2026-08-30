@@ -18,6 +18,22 @@ import { join } from "node:path";
 import { packageFiles } from "./lib/tar.mjs";
 import { readWorkspace, REPO_ROOT } from "./lib/policy.mjs";
 
+/**
+ * Run the pinned workspace package manager without relying on Node to execute a `.cmd` shim.
+ *
+ * `execFileSync("pnpm", …)` is correct on POSIX. On Windows, pnpm is conventionally a
+ * `pnpm.cmd` shim and `execFileSync` does not dispatch batch files through `cmd.exe`, so the same
+ * check failed with `ENOENT` even though `pnpm` worked at the interactive prompt. Every argument
+ * below is repository-owned (package names and fixed flags), never user input.
+ */
+function pnpm(args, options) {
+  if (process.platform === "win32") {
+    execFileSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", "pnpm", ...args], options);
+    return;
+  }
+  execFileSync("pnpm", args, options);
+}
+
 /** Paths that must never appear in any published tarball. */
 const FORBIDDEN_PATTERNS = [
   [/^research\//, "research prose (the doctrine and dossiers stay in the repository)"],
@@ -89,7 +105,7 @@ export function verifyPackages() {
     const name = manifest.name;
     const out = mkdtempSync(join(tmpdir(), "mailphase-pack-"));
     try {
-      execFileSync("pnpm", ["--filter", name, "pack", "--pack-destination", out], {
+      pnpm(["--filter", name, "pack", "--pack-destination", out], {
         cwd: REPO_ROOT,
         stdio: ["ignore", "pipe", "pipe"],
       });

@@ -72,6 +72,9 @@ jobs:
       - name: Build declarations, ESM and CommonJS
         run: pnpm run build
 
+      - name: Declaration build is deterministic
+        run: pnpm run build:verify-determinism
+
       - name: Public signature gates
         run: pnpm run signatures:verify
 

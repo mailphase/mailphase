@@ -124,6 +124,7 @@ pnpm run verify
 | Workspace policy | `pnpm run workspace:policy` | The seven packages exist with exactly the frozen dependency boundaries, in lockstep, with no cycles. |
 | Typecheck | `pnpm run typecheck` | The contracts compile under `strict`, and the positive and negative type fixtures hold — every `@ts-expect-error` still errors. |
 | Build | `pnpm run build` | `@mailphase/message` emits declarations plus ESM and CommonJS entries. |
+| Build determinism | `pnpm run build:verify-determinism` | Two clean declaration builds have the same file set and byte-for-byte SHA-256 digests. |
 | Public signatures | `pnpm run signatures:verify` | Exactly the frozen 43 exports, all type-only; no `any`, no `node:`, no `Buffer`, no `NodeJS.*` in the declaration output; every public property readonly. |
 | Resolution | `pnpm run resolution:verify` | A real external consumer resolves the package as ESM, as CommonJS, and for types under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
@@ -139,6 +140,7 @@ pnpm run conformance:manifest      # regenerate manifest.generated.json
 pnpm run conformance:compare -- my-runner.observation.json
 pnpm run typecheck                 # contracts and type fixtures
 pnpm run build                     # @mailphase/message dist/{esm,cjs,types}
+pnpm run build:verify-determinism  # build twice and compare declaration bytes
 ```
 
 No step writes to a committed file, and no step needs the network.
