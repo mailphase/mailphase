@@ -38,3 +38,39 @@ export class HeaderInjectionError extends MessageError {
     this.name = "HeaderInjectionError";
   }
 }
+
+/** A typed message field was bypassed through the custom-header record. */
+export class ReservedHeaderError extends MessageError {
+  constructor(header: string, typedField?: string) {
+    const direction = typedField === undefined ? "the structured message API" : `the ${typedField} field`;
+    super(`Header ${JSON.stringify(header)} is reserved; use ${direction} instead`, "MP_RESERVED_HEADER");
+    this.name = "ReservedHeaderError";
+  }
+}
+
+/** Inline resources cannot exist without an HTML body that can reference them. */
+export class OrphanedInlineError extends MessageError {
+  constructor() {
+    super("Inline resources require an HTML body", "MP_ORPHANED_INLINE");
+    this.name = "OrphanedInlineError";
+  }
+}
+
+/** A message has none of the deliberately required body/content fields. */
+export class EmptyMessageError extends MessageError {
+  constructor() {
+    super("A message requires text, html, calendar, or at least one attachment", "MP_EMPTY_MESSAGE");
+    this.name = "EmptyMessageError";
+  }
+}
+
+/** RFC 8058 one-click unsubscribe was requested without an HTTPS URL. */
+export class InvalidListUnsubscribeError extends MessageError {
+  constructor() {
+    super(
+      "One-click unsubscribe requires an explicit HTTPS unsubscribe URL",
+      "MP_INVALID_LIST_UNSUBSCRIBE",
+    );
+    this.name = "InvalidListUnsubscribeError";
+  }
+}

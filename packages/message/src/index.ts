@@ -51,7 +51,16 @@
 
 export { envelopeMailbox, mailbox, parseMailbox, parseMailboxList } from "./address.js";
 export { cidUrl, contentId } from "./content-id.js";
-export { HeaderInjectionError, InvalidAddressError, MailphaseError, MessageError } from "./errors.js";
+export {
+  EmptyMessageError,
+  HeaderInjectionError,
+  InvalidAddressError,
+  InvalidListUnsubscribeError,
+  MailphaseError,
+  MessageError,
+  OrphanedInlineError,
+  ReservedHeaderError,
+} from "./errors.js";
 
 // ── addresses and identity ────────────────────────────────────────────────────────────────────
 export type {

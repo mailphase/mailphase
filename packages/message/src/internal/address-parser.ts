@@ -195,14 +195,17 @@ function anglePositions(input: string): Readonly<{ open: number; close: number }
 }
 
 /** Read one familiar header-mailbox form with the narrow shared grammar. @internal */
-export function readHeaderMailbox(input: string): HeaderMailbox {
+export function readHeaderMailbox(
+  input: string,
+  options: AddressParserOptions = {},
+): HeaderMailbox {
   assertNoAddressInjection(input);
   const value = input;
   if (value.length === 0) invalidAddress();
   const angles = anglePositions(value);
 
   if (angles === undefined) {
-    const normalized = normalizeAddrSpec(value);
+    const normalized = normalizeAddrSpec(value, options);
     return Object.freeze({ address: normalized.address });
   }
 
@@ -211,7 +214,7 @@ export function readHeaderMailbox(input: string): HeaderMailbox {
   }
   const name = parseDisplayName(value.slice(0, angles.open));
   const addressInput = value.slice(angles.open + 1, angles.close);
-  const normalized = normalizeAddrSpec(addressInput);
+  const normalized = normalizeAddrSpec(addressInput, options);
   return Object.freeze({ address: normalized.address, name });
 }
 
