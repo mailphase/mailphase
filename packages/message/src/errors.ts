@@ -1,3 +1,5 @@
+import type { SendResult } from "./result.js";
+
 /**
  * Base class for Mailphase programmer and configuration errors.
  *
@@ -102,5 +104,20 @@ export class NoRecipientsError extends MessageError {
   constructor() {
     super("An envelope requires at least one forward path", "MP_NO_RECIPIENTS");
     this.name = "NoRecipientsError";
+  }
+}
+
+/** `assertAccepted()` was asked to turn a non-accepted result value into an exception. */
+export class SendFailedError extends MailphaseError {
+  readonly result: SendResult;
+
+  constructor(result: SendResult) {
+    super("The send result was not accepted", "MP_SEND_FAILED");
+    this.name = "SendFailedError";
+    this.result = result;
+    Object.defineProperty(this, "result", {
+      writable: false,
+      configurable: false,
+    });
   }
 }

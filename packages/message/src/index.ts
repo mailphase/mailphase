@@ -48,7 +48,7 @@
  * ## What is exported
  *
  * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID,
- * explicit-envelope, and error runtime names authorized by Milestones 3A–5A. Internal parsers,
+ * explicit-envelope, result-helper, and error runtime names authorized by Milestones 3A–5C. Internal parsers,
  * serializer encoders, MIME/whole-message/envelope derivation, PreparedSubmission construction,
  * capability evaluation, header writing, normalization, warning analysis, IDNA and SMTPUTF8
  * metadata are not re-exported, and the package `exports` map permits no deep package import.
@@ -67,6 +67,7 @@ export {
   NoRecipientsError,
   OrphanedInlineError,
   ReservedHeaderError,
+  SendFailedError,
   UnfoldableHeaderError,
 } from "./errors.js";
 
@@ -112,6 +113,7 @@ export type { Capability, TransportCapabilities } from "./capability.js";
 export type { SubmitOptions, Transport } from "./transport.js";
 
 // ── the total result model ────────────────────────────────────────────────────────────────────
+export { assertAccepted, describeResult, isRetryable } from "./result.js";
 export type {
   Accepted,
   CompletionUnknown,

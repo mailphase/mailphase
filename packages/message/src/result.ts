@@ -18,6 +18,7 @@ import type { Envelope } from "./envelope.js";
 import type { EnvelopeMailbox, MessageId } from "./address.js";
 import type { TransportRef } from "./serialization.js";
 import type { TlsState } from "./observability.js";
+import { SendFailedError } from "./errors.js";
 
 /**
  * Where in the send a result was determined (§15.2).
@@ -331,3 +332,32 @@ export type CompletionUnknown = SendResultBase & {
  * compile-time totality proof, which is what makes TypeScript sufficient here (§3.2).
  */
 export type SendResult = Accepted | PartiallyAccepted | NotSent | CompletionUnknown;
+
+/** Return true only for an ordinary safe retry, never for duplicate-risk ambiguity. */
+export function isRetryable(result: SendResult): boolean {
+  return result.retry.action === "retry";
+}
+
+/**
+ * Opt into assertion-style exception semantics. Transports themselves still return every outcome
+ * as a value; only the caller's explicit assertion creates `SendFailedError`.
+ */
+export function assertAccepted(result: SendResult): asserts result is Accepted {
+  if (result.kind !== "accepted") throw new SendFailedError(result);
+}
+
+/** Produce one concise deterministic human summary without claiming delivery. */
+export function describeResult(result: SendResult): string {
+  switch (result.kind) {
+    case "accepted":
+      return `${result.transport.name}: accepted for delivery for ${result.recipients.length} recipient(s).`;
+    case "partiallyAccepted":
+      return `${result.transport.name}: partially accepted for delivery: ${result.accepted.length} accepted, ` +
+        `${result.rejected.length} rejected, ${result.deferred.length} deferred; retry guidance: ` +
+        `${result.retry.action}.`;
+    case "notSent":
+      return `${result.transport.name}: not sent (${result.reason}); retry guidance: ${result.retry.action}.`;
+    case "completionUnknown":
+      return result.explanation;
+  }
+}
