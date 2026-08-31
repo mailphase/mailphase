@@ -49,14 +49,21 @@ export const MILESTONE_3B_ERROR_CLASSES = Object.freeze([
   "ReservedHeaderError", "OrphanedInlineError", "EmptyMessageError", "InvalidListUnsubscribeError",
 ]);
 
+/** The serializer-kernel programmer error whose runtime behavior Milestone 4A authorizes. */
+export const MILESTONE_4A_ERROR_CLASSES = Object.freeze([
+  "UnfoldableHeaderError",
+]);
+
 export const AUTHORIZED_RUNTIME_EXPORTS = Object.freeze([
   ...MILESTONE_3A_RUNTIME_EXPORTS,
   ...MILESTONE_3B_ERROR_CLASSES,
+  ...MILESTONE_4A_ERROR_CLASSES,
 ]);
 
 export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
   ...MILESTONE_3A_ERROR_CLASSES,
   ...MILESTONE_3B_ERROR_CLASSES,
+  ...MILESTONE_4A_ERROR_CLASSES,
 ]);
 
 /** Repo-relative when the file is inside the repository, absolute otherwise. */
@@ -92,7 +99,7 @@ export function createMessageProgram(ts) {
 /**
  * The names the package barrel actually exports, and whether each has a value side.
  *
- * Milestones 3A–3B permit only their explicitly authorized runtime functions and error classes.
+ * Milestones 3A–4A permit only their explicitly authorized runtime functions and error classes.
  * All other names remain type-only.
  */
 export function readBarrelExports(ts, program) {

@@ -67,7 +67,7 @@ function checkTypes(type, tsc) {
       join(dir, "consumer.ts"),
       [
         'import type { SendResult, Capability, PreparedSubmission, Transport } from "@mailphase/message";',
-        'import { contentId, mailbox, InvalidAddressError, ReservedHeaderError } from "@mailphase/message";',
+        'import { contentId, mailbox, InvalidAddressError, ReservedHeaderError, UnfoldableHeaderError } from "@mailphase/message";',
         "",
         "declare const result: SendResult;",
         "declare const submission: PreparedSubmission;",
@@ -78,6 +78,7 @@ function checkTypes(type, tsc) {
         'export const cid = contentId("logo@example.com");',
         "export const addressCode: string = new InvalidAddressError().code;",
         'export const reservedCode: string = new ReservedHeaderError("Bcc", "bcc").code;',
+        'export const unfoldableCode: string = new UnfoldableHeaderError("Subject", 999).code;',
         "export function kind(): string {",
         "  switch (result.kind) {",
         '    case "accepted": return result.acceptedAt;',

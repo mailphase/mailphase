@@ -7,6 +7,7 @@ import {
   MessageError,
   OrphanedInlineError,
   ReservedHeaderError,
+  UnfoldableHeaderError,
   cidUrl,
   contentId,
   envelopeMailbox,
@@ -33,6 +34,7 @@ const hierarchy: Error[] = [
   new OrphanedInlineError(),
   new EmptyMessageError(),
   new InvalidListUnsubscribeError(),
+  new UnfoldableHeaderError("Subject", 999),
 ];
 
 void header;
