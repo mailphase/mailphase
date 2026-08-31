@@ -13,16 +13,23 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Contracts and the message-safety foundation exist
+## Contracts and the serializer-safety foundation exist
 
-Milestones 3A–3B establish the narrow public address/identity runtime and the internal,
-context-independent message-safety kernel in `@mailphase/message`: address constructors and readers,
+Milestones 3A–4A establish the narrow public address/identity runtime and the internal,
+context-independent message-safety and serializer kernels in `@mailphase/message`: address
+constructors and readers,
 dependency-free internationalized-domain normalization, SMTPUTF8 requirement metadata, Content-ID
 helpers, quoted-local policy support, custom-header and structured `List-*` validation, body and
-content-source structural validation, calendar normalization, deterministic warning analysis, and
-stable programmer-error codes. There is still no `compose()`, `revise()`, `Message` construction,
-serializer, media-type inference, envelope derivation, SMTP client, DKIM signer, transport, facade,
-or CLI.
+content-source structural validation, calendar normalization, deterministic warning analysis,
+final-authority header bytes, RFC 2047, legal folding, CRLF normalization, quoted-printable,
+Base64, transfer selection, and stable programmer-error codes. There is still no `compose()`,
+`revise()`, `Message` construction, `serialize()`, MIME-tree derivation, boundaries, filename
+serialization, source I/O, media-type inference, envelope derivation, SMTP client, DKIM signer,
+transport, facade, or CLI.
+
+Input validation catches mistakes early; the header writer independently enforces safety again at
+byte emission and does not trust validated objects. The encoding machinery remains internal and is
+not advertised as an alternate public serialization path.
 
 The Milestone 2 **shared TypeScript contract layer** remains intact: all 43 shared type names frozen
 in Product Doctrine §24.1 are still present. The distinctions the product is built on remain
@@ -60,7 +67,7 @@ Authored conformance cases + goldens      conformance/v1/cases/, conformance/v1/
         ↓
 Public TypeScript contracts               packages/message/src/  (authored; others pending)
         ↓
-Runtime implementation                    address/identity API + internal message-safety kernel
+Runtime implementation                    public identity API + internal validation/serializer kernels
 ```
 
 Each level answers to the one above it. Generated schemas, manifests, reports and documentation are
@@ -91,7 +98,7 @@ Two consequences worth stating plainly:
 | `docs/implementation-decisions/` | Decisions the implementation had to make, and why. Governance, never product semantics. |
 | `tools/conformance/` | The corpus validator, manifest generator and comparator. Repository tooling. |
 | `tools/workspace/` | Dependency-policy, public-signature, resolution and package-content verification. |
-| `tools/conformance/typescript/` | The capability representation adapter between TypeScript and the corpus. |
+| `tools/conformance/typescript/` | Capability-representation and implementation-primitive adapters between TypeScript and the language-neutral corpus. |
 
 Research prose is imported verbatim and is never rewritten as part of implementation work.
 
@@ -101,7 +108,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity primitives, and an internal context-free safety kernel. Compose, serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity primitives, and internal validation/serializer kernels. Compose, whole-message serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -142,11 +149,11 @@ pnpm run verify
 | Typecheck | `pnpm run typecheck` | The contracts compile under `strict`, and the positive and negative type fixtures hold — every `@ts-expect-error` still errors. |
 | Build | `pnpm run build` | `@mailphase/message` emits declarations plus ESM and CommonJS entries. |
 | Build determinism | `pnpm run build:verify-determinism` | Two clean declaration builds have the same file set and byte-for-byte SHA-256 digests. |
-| Public signatures | `pnpm run signatures:verify` | The 43 frozen types plus only the fourteen authorized Milestones 3A–3B runtime exports; no `any`, `node:`, `Buffer`, or `NodeJS.*` leaks. |
+| Public signatures | `pnpm run signatures:verify` | The 43 frozen types plus only the fifteen authorized Milestones 3A–4A runtime exports; no `any`, `node:`, `Buffer`, or `NodeJS.*` leaks. |
 | Resolution | `pnpm run resolution:verify` | Real external ESM and CommonJS consumers resolve and exercise equivalent runtime behavior; types resolve under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
-| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, adversarial, immutability, primitive conformance, falsification, schema, manifest and workspace tests. |
+| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, header-emission, RFC 2047, folding, EOL, QP, Base64, transfer-selection, determinism, primitive conformance, falsification, schema, manifest and workspace tests. |
 | Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
 
 Individual commands:

@@ -91,7 +91,12 @@ jobs:
       - name: Generated artifacts reproduce with no diff
         run: pnpm run conformance:check-generated
 
-      - name: Address, message-safety, primitive conformance and authority tests
+      - name: Serializer emission, folding, encoding and determinism vectors
+        # Includes final-writer injection falsification, RFC 2047, EOL, QP, Base64,
+        # transfer selection, golden-fragment comparison and repeated-byte checks.
+        run: pnpm run test:serializer-kernel
+
+      - name: Message-safety, serializer-kernel, primitive conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification

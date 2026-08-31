@@ -1,10 +1,10 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–3B safety foundation.** The narrow public
+> **Status: frozen contracts plus the Milestones 3A–4A safety and encoding foundation.** The narrow public
 > address/Content-ID API and its programmer-error hierarchy are real runtime behavior. The
-> context-independent message validation and warning kernel is internal groundwork for future
-> composition, not a new public helper API. There is still no `compose()`, `revise()`, `Message`
-> construction, serializer, envelope derivation, transport, or placeholder for any of them.
+> context-independent message validator and serializer kernel are internal groundwork, not new
+> public helper APIs. There is still no `compose()`, `revise()`, `Message` construction,
+> `serialize()`, MIME derivation, envelope derivation, transport, or placeholder for any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
 first-party package depends on this one and on nothing else of ours, and this one depends on
@@ -55,7 +55,8 @@ identity cannot enter through multiple representations. Random IDs use Web Crypt
 
 Invalid syntax throws `InvalidAddressError` with `MP_INVALID_ADDRESS`. CR/LF/NUL address injection
 throws `HeaderInjectionError` with `MP_HEADER_INJECTION`. Early rejection is defense in depth: the
-future serializer must still enforce the final emission-time invariant immediately before bytes.
+common header writer independently enforces the final emission-time invariant immediately before
+bytes. Full mailbox serialization has not yet been connected to that writer.
 
 ## Internal message-safety kernel now implemented
 
@@ -80,6 +81,31 @@ writer must repeat the safety check at emission.
 The runtime error hierarchy now also includes `ReservedHeaderError` (`MP_RESERVED_HEADER`),
 `OrphanedInlineError` (`MP_ORPHANED_INLINE`), `EmptyMessageError` (`MP_EMPTY_MESSAGE`), and
 `InvalidListUnsubscribeError` (`MP_INVALID_LIST_UNSUBSCRIBE`).
+
+## Internal serializer safety and encoding kernel now implemented
+
+The dependency-free serializer kernel proves these low-level invariants independently of MIME-tree
+assembly:
+
+- one final-authority header byte writer creates every structural CRLF itself, measures physical
+  lines in UTF-8 octets, folds greedily only at formatter-authorized boundaries, and refuses an
+  unbreakable line above 998 octets;
+- UTF-8 RFC 2047 encoded-words are limited to 75 characters, split only between Unicode
+  characters, and choose B or Q by shorter serialized output with Q winning ties;
+- textual bodies normalize CRLF, LF and lone CR to platform-independent CRLF with deterministic
+  terminal behavior;
+- the default transfer policy selects 7bit for safe short text, quoted-printable for non-ASCII or
+  overlong text, and MIME Base64 for binary bytes; `preferEightBit` uses 8bit only when legal and
+  records the `eightBitMime` requirement; and
+- quoted-printable and Base64 physical lines stay within 76 characters with deterministic CRLF.
+
+Input validation catches mistakes early; the header writer independently enforces safety again at
+byte emission and does not trust validated objects. Tests deliberately forge hostile internal
+values corresponding to every `inj.01`–`inj.05` origin and prove the common writer refuses them.
+
+These facilities are internal. They do not construct canonical whole-message headers, MIME nodes,
+multipart boundaries, filenames, sources, or `SerializedMessage` values. The only new public value
+is `UnfoldableHeaderError` with `MP_UNFOLDABLE_HEADER`.
 
 ## Implementation blocker: Message-ID lifecycle
 
@@ -218,11 +244,11 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus fourteen authorized runtime
-exports: six address/Content-ID values and eight error classes. Internal parsers, IDNA, Punycode,
-normalizers, warning analysis and SMTPUTF8 metadata are not re-exported, and the `exports` map
-allows no package deep import. A compiler-backed gate fails if a name goes missing or an extra one
-appears.
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus fifteen authorized runtime
+exports: six address/Content-ID values and nine error classes. Internal parsers, serializer
+encoders, header writer, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not
+re-exported, and the `exports` map allows no package deep import. A compiler-backed gate fails if a
+name goes missing or an extra one appears.
 
 ## Authority
 
