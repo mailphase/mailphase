@@ -39,6 +39,7 @@ test("error names, codes and prototype chains survive both builds", () => {
       [runtime.EmptyMessageError, "MP_EMPTY_MESSAGE", []],
       [runtime.InvalidListUnsubscribeError, "MP_INVALID_LIST_UNSUBSCRIBE", []],
       [runtime.UnfoldableHeaderError, "MP_UNFOLDABLE_HEADER", ["Subject", 999]],
+      [runtime.BoundaryCollisionError, "MP_BOUNDARY_COLLISION", ["--mp-b0"]],
     ]) {
       const error = new Constructor(...args);
       assert.equal(error.name, Constructor.name);
@@ -53,6 +54,7 @@ test("error names, codes and prototype chains survive both builds", () => {
 
 test("ESM and CommonJS expose the same authorized runtime surface and behavior", () => {
   const expected = [
+    "BoundaryCollisionError",
     "EmptyMessageError", "HeaderInjectionError", "InvalidAddressError",
     "InvalidListUnsubscribeError", "MailphaseError", "MessageError",
     "OrphanedInlineError", "ReservedHeaderError",
