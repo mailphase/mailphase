@@ -179,3 +179,17 @@ test("missing media authority and source IO are reported without invention or co
   assert.deepEqual(noRead.blocker, { kind: "sourceIo", sourceKind: "stream" });
   assert.equal(streamCalls, 0);
 });
+
+test("unsettled filename profiles and long-name truncation remain blocked", () => {
+  for (const [filename, authority] of [
+    ["März.pdf", "CONTRADICTION-002"],
+    [`${"a".repeat(65)}.txt`, "CORPUS-AMBIGUITY-004"],
+  ]) {
+    const result = assembleMime({
+      attachments: [attachment(filename)],
+      boundaryProvider: boundaries(),
+    });
+    assert.equal(result.status, "blocked", filename);
+    assert.deepEqual(result.blocker, { kind: "filenamePolicy", authority }, filename);
+  }
+});

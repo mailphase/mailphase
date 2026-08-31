@@ -71,6 +71,10 @@ test("invalid and overlength boundary values are rejected before emission", () =
     boundaryProvider: { newBoundary: () => "x".repeat(70) },
   });
   assert.equal(exact.status, "success");
+  const headerBlock = new TextDecoder().decode(exact.bytes).split("\r\n\r\n", 1)[0];
+  const contentTypeLines = headerBlock.split("\r\n").filter((line, index) => index === 0 || line.startsWith(" "));
+  assert.equal(contentTypeLines.length, 2);
+  assert.ok(contentTypeLines.every((line) => new TextEncoder().encode(line).byteLength <= 78));
 });
 
 test("peer and nested boundaries can never be reused", () => {

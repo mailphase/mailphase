@@ -85,7 +85,8 @@ export type MimeAssemblySuccess = {
   readonly bytes: Uint8Array;
   readonly structure: MimeNode;
   readonly requires: readonly Capability[];
-  readonly size: number;
+  /** Exact for current in-memory sources; future unknown-length source results may omit it. */
+  readonly size?: number;
 };
 
 export type MimeAssemblyResult =
@@ -119,6 +120,10 @@ function ascii(input: string): Uint8Array {
 
 function atomicHeader(field: string, value: string): Uint8Array {
   return writeHeader(field, formatStructuredTokenList([value]));
+}
+
+function structuredHeader(field: string, tokens: readonly string[]): Uint8Array {
+  return writeHeader(field, formatStructuredTokenList(tokens));
 }
 
 function freezeShape(part: DerivedMimePart): MimeTreeShape {
@@ -223,14 +228,14 @@ function sourceBlocker(part: DerivedMimePart): MimeAssemblyBlocker | undefined {
       authority: "AUTHORITY-GAP-001" as const,
     });
   }
-  if (
-    part.filename !== undefined &&
-    !SAFE_ASCII_FILENAME.test(part.filename) &&
-    !/[\u0000-\u001f\u007f]/u.test(part.filename)
-  ) {
+  if (part.filename !== undefined && !isSettledAsciiFilename(part.filename) && !/[\u0000-\u001f\u007f]/u.test(part.filename)) {
+    const dot = part.filename.lastIndexOf(".");
+    const base = dot > 0 ? part.filename.slice(0, dot) : part.filename;
     return Object.freeze({
       kind: "filenamePolicy" as const,
-      authority: "CONTRADICTION-002" as const,
+      authority: SAFE_ASCII_FILENAME.test(part.filename) && base.length > 64
+        ? "CORPUS-AMBIGUITY-004" as const
+        : "CONTRADICTION-002" as const,
     });
   }
   if (part.source?.kind === "file" || part.source?.kind === "stream") {
@@ -239,7 +244,15 @@ function sourceBlocker(part: DerivedMimePart): MimeAssemblyBlocker | undefined {
   return undefined;
 }
 
-function contentTypeValue(
+function isSettledAsciiFilename(filename: string): boolean {
+  if (!SAFE_ASCII_FILENAME.test(filename)) return false;
+  const dot = filename.lastIndexOf(".");
+  const base = dot > 0 ? filename.slice(0, dot) : filename;
+  const extension = dot > 0 ? filename.slice(dot + 1) : "";
+  return base.length > 0 && base.length <= 64 && extension.length <= 10;
+}
+
+function contentTypeTokens(
   mediaType: string,
   options: {
     readonly charset?: boolean;
@@ -248,14 +261,18 @@ function contentTypeValue(
     readonly method?: string;
     readonly filename?: string;
   } = {},
-): string {
-  let value = mediaType;
-  if (options.method !== undefined) value += `; method=${options.method}`;
-  if (options.charset === true) value += "; charset=UTF-8";
-  if (options.boundary !== undefined) value += `; boundary="${options.boundary}"`;
-  if (options.relatedRoot === true) value += '; type="text/html"';
-  if (options.filename !== undefined) value += `; name="${options.filename}"`;
-  return value;
+): readonly string[] {
+  const parameters: string[] = [];
+  if (options.method !== undefined) parameters.push(`method=${options.method}`);
+  if (options.charset === true) parameters.push("charset=UTF-8");
+  if (options.boundary !== undefined) parameters.push(`boundary="${options.boundary}"`);
+  if (options.relatedRoot === true) parameters.push('type="text/html"');
+  if (options.filename !== undefined) parameters.push(`name="${options.filename}"`);
+  if (parameters.length === 0) return Object.freeze([mediaType]);
+  return Object.freeze([
+    `${mediaType};`,
+    ...parameters.map((parameter, index) => index === parameters.length - 1 ? parameter : `${parameter};`),
+  ]);
 }
 
 function frozenNode(input: {
@@ -291,12 +308,12 @@ function textEntity(
   options: { readonly method?: string } = {},
 ): SerializedEntity {
   const encoded = encodeTextLeaf(body, preference);
-  const renderedType = contentTypeValue(contentType, {
+  const renderedType = contentTypeTokens(contentType, {
     charset: true,
     ...(options.method === undefined ? {} : { method: options.method }),
   });
   // All caller-controlled material reaches the final writer before any bytes can be returned.
-  const typeHeader = atomicHeader("Content-Type", renderedType);
+  const typeHeader = structuredHeader("Content-Type", renderedType);
   validateMediaType(contentType, "MIME content type");
   if (options.method !== undefined && !CALENDAR_METHODS.has(options.method)) {
     throw new TypeError("calendar.method is not one of the frozen v1 methods");
@@ -339,19 +356,19 @@ function resourceEntity(
     throw new TypeError("Attachment and inline leaves require content type, source, and disposition");
   }
   const textual = part.source.kind === "text" && part.contentType.toLowerCase().startsWith("text/");
-  const renderedType = contentTypeValue(part.contentType, {
+  const renderedType = contentTypeTokens(part.contentType, {
     ...(textual ? { charset: true } : {}),
     ...(part.filename === undefined ? {} : { filename: part.filename }),
   });
   const renderedDisposition = part.filename === undefined
-    ? part.disposition
-    : `${part.disposition}; filename="${part.filename}"`;
+    ? Object.freeze([part.disposition])
+    : Object.freeze([`${part.disposition};`, `filename="${part.filename}"`]);
   const encoded = resourceEncoding(part.source, part.contentType, preference);
 
   const headers: Uint8Array[] = [
-    atomicHeader("Content-Type", renderedType),
+    structuredHeader("Content-Type", renderedType),
     atomicHeader("Content-Transfer-Encoding", encoded.encoding),
-    atomicHeader("Content-Disposition", renderedDisposition),
+    structuredHeader("Content-Disposition", renderedDisposition),
   ];
   validateMediaType(part.contentType, "MIME content type");
   if (part.cid !== undefined) {
@@ -450,7 +467,7 @@ function serializePart(
   }
 
   const mediaType = `multipart/${part.subtype}`;
-  const headerValue = contentTypeValue(mediaType, {
+  const headerValue = contentTypeTokens(mediaType, {
     boundary,
     relatedRoot: part.subtype === "related",
   });
@@ -459,7 +476,7 @@ function serializePart(
   body.push(ascii(`--${boundary}--\r\n`));
 
   const bytes = concat([
-    atomicHeader("Content-Type", headerValue),
+    structuredHeader("Content-Type", headerValue),
     atomicHeader("Content-Transfer-Encoding", "7bit"),
     ascii("\r\n"),
     ...body,
