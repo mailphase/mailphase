@@ -1,11 +1,11 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–4C safety, encoding, MIME, and whole-message foundation.** The narrow public
-> address/Content-ID API and its programmer-error hierarchy are real runtime behavior. The
-> context-independent message validator, serializer kernel, MIME assembler, and whole-message writer are internal
-> groundwork, not new
-> public helper APIs. There is still no `compose()`, `revise()`, `Message` construction,
-> public `serialize()`, envelope derivation, transport, or placeholder for
+> **Status: frozen contracts plus the Milestones 3A–5A message and envelope safety foundation.**
+> The narrow public address/Content-ID and explicit-envelope APIs, with their programmer-error
+> hierarchy, are real runtime behavior. The context-independent message validator, serializer,
+> MIME, whole-message, and envelope-derivation kernels are internal groundwork, not new public
+> helper APIs. There is still no `compose()`, `revise()`, `Message` construction, public
+> `serialize()`, public `deriveEnvelope(Message)`, transport, or placeholder for
 > any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
@@ -29,6 +29,7 @@ envelopeMailbox(address)
 contentId(token)
 contentId.random()
 cidUrl(id)
+envelope({ reversePath, forwardPaths, dsn? })
 ```
 
 Mailphase intentionally accepts a **narrower language than RFC 5322**. An addr-spec uses a dot-atom
@@ -40,8 +41,8 @@ kernel can enable them through the same grammar, but `compose()` does not exist 
 
 `HeaderMailbox` is not `EnvelopeMailbox`: the former may contain a display name, while the latter
 is only an `AddrSpec`. `envelopeMailbox("Dana <dana@example.com>")` fails instead of discarding
-`Dana`. `ReversePath` still includes `null` for SMTP `<>`, but envelope construction and derivation
-are not implemented in this milestone.
+`Dana`. `ReversePath` includes `null` for SMTP `<>`; public `envelope()` preserves that explicit
+null and refuses `""` or `"<>"` as alternate spellings.
 
 Internationalized domains retain a validated Unicode U-label and ASCII A-label interpretation.
 A U-label domain alone therefore does **not** require SMTPUTF8. A non-ASCII local-part does, and
@@ -83,6 +84,31 @@ writer must repeat the safety check at emission.
 The runtime error hierarchy now also includes `ReservedHeaderError` (`MP_RESERVED_HEADER`),
 `OrphanedInlineError` (`MP_ORPHANED_INLINE`), `EmptyMessageError` (`MP_EMPTY_MESSAGE`), and
 `InvalidListUnsubscribeError` (`MP_INVALID_LIST_UNSUBSCRIBE`).
+
+## Public envelope construction and internal derivation kernel now implemented
+
+`envelope()` constructs a normalized, deeply immutable SMTP envelope independently of all visible
+message headers. Forward paths use the same narrow addr-spec grammar as `envelopeMailbox()`, retain
+first-seen order, and de-duplicate with a case-sensitive local-part and case-insensitive domain.
+The function refuses a display name and throws `NoRecipientsError` (`MP_NO_RECIPIENTS`) when the
+final path set is empty. Its stable code is recorded in
+[implementation decision 0011](../../docs/implementation-decisions/0011-no-recipients-error-code.md).
+
+DSN request metadata is cloned, validated, and frozen without interpreting ORCPT associations or
+emitting SMTP parameters. Unicode local-parts add `smtpUtf8`; Unicode domains with an equivalent
+A-label do not. A DSN request adds `dsn`. No transport capability is added merely because it might
+be supported.
+
+The future Message adapter has one internal derivation kernel. Its reverse-path precedence is an
+explicit override (including `null`), then `Sender`, then `From`; its default forward paths are
+`to`, then `cc`, then `bcc`; and an explicit recipient override replaces that set rather than
+merging. Header arrays are never rewritten. Hidden non-enumerable provenance distinguishes derived,
+override-derived, and explicit envelopes so later preparation can enforce `customEnvelope` without
+widening the public `Envelope` contract or misusing `Envelope.requires`.
+
+Public `deriveEnvelope(Message)` remains absent because the Message runtime remains blocked by
+`CONTRADICTION-003`. SMTP DSN command emission and `PreparedSubmission` capability refusal are also
+later work.
 
 ## Internal serializer safety and encoding kernel now implemented
 
@@ -235,6 +261,9 @@ including duplicates; the envelope is de-duplicated. They are different authorit
 purposes — the header is a display of intent, the envelope is a delivery instruction — and silently
 rewriting one to match the other would change the message's visible content.
 
+> Message headers and SMTP envelope are independent authorities. Mailphase does not rewrite one to
+> make it resemble the other.
+
 Bcc recipients reach the envelope and never the transmitted bytes. There is no option that changes
 that, so there is no field here that could turn it off.
 
@@ -312,11 +341,12 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus sixteen authorized runtime
-exports: six address/Content-ID values and ten error classes. Internal parsers, serializer
-encoders, MIME assembly, header writer, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not
-re-exported, and the `exports` map allows no package deep import. A compiler-backed gate fails if a
-name goes missing or an extra one appears.
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus eighteen authorized runtime
+exports: seven address/Content-ID/envelope functions and eleven error classes. Internal parsers,
+serializer encoders, MIME/whole-message/envelope derivation, provenance, header writing, IDNA,
+Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not re-exported, and the `exports`
+map allows no package deep import. A compiler-backed gate fails if a name goes missing or an extra
+one appears.
 
 ## Authority
 

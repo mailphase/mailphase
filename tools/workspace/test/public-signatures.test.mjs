@@ -48,7 +48,7 @@ test("the committed public surface passes every gate", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the barrel retains 43 frozen types plus only the Milestones 3A–4B runtime names", () => {
+test("the barrel retains 43 frozen types plus only the Milestones 3A–5A runtime names", () => {
   const program = createMessageProgram(ts);
   const exported = readBarrelExports(ts, program);
   assert.equal(exported.length, FROZEN_PUBLIC_TYPES.length + AUTHORIZED_RUNTIME_EXPORTS.length);

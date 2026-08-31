@@ -59,11 +59,17 @@ export const MILESTONE_4B_ERROR_CLASSES = Object.freeze([
   "BoundaryCollisionError",
 ]);
 
+/** The explicit-envelope constructor and frozen programmer error authorized by Milestone 5A. */
+export const MILESTONE_5A_RUNTIME_EXPORTS = Object.freeze([
+  "envelope", "NoRecipientsError",
+]);
+
 export const AUTHORIZED_RUNTIME_EXPORTS = Object.freeze([
   ...MILESTONE_3A_RUNTIME_EXPORTS,
   ...MILESTONE_3B_ERROR_CLASSES,
   ...MILESTONE_4A_ERROR_CLASSES,
   ...MILESTONE_4B_ERROR_CLASSES,
+  ...MILESTONE_5A_RUNTIME_EXPORTS,
 ]);
 
 export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
@@ -71,6 +77,7 @@ export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
   ...MILESTONE_3B_ERROR_CLASSES,
   ...MILESTONE_4A_ERROR_CLASSES,
   ...MILESTONE_4B_ERROR_CLASSES,
+  "NoRecipientsError",
 ]);
 
 /** Repo-relative when the file is inside the repository, absolute otherwise. */
@@ -106,7 +113,7 @@ export function createMessageProgram(ts) {
 /**
  * The names the package barrel actually exports, and whether each has a value side.
  *
- * Milestones 3A–4B permit only their explicitly authorized runtime functions and error classes.
+ * Milestones 3A–5A permit only their explicitly authorized runtime functions and error classes.
  * All other names remain type-only.
  */
 export function readBarrelExports(ts, program) {

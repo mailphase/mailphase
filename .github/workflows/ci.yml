@@ -106,7 +106,12 @@ jobs:
         # remains notEvaluated, while every eligible in-memory kernel result is compared in full.
         run: pnpm run test:whole-message-kernel
 
-      - name: Message-safety, serializer/MIME/whole-message kernels, conformance and authority tests
+      - name: Envelope construction, derivation, DSN, requirements and Bcc semantics
+        # Public explicit envelopes and the future deriveEnvelope kernel are exercised separately
+        # from RFC 5322 bytes. Public deriveEnvelope(Message) remains blocked by CONTRADICTION-003.
+        run: pnpm run test:envelope-kernel
+
+      - name: Message-safety, serializer/MIME/whole-message/envelope kernels, conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification
