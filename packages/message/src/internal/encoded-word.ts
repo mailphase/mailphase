@@ -101,5 +101,5 @@ export function encodeWords(
 }
 
 export function needsEncodedWord(input: string): boolean {
-  return /[^\x20-\x7e]/u.test(input);
+  return /[^\x09\x20-\x7e]/u.test(input);
 }

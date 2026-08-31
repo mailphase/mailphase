@@ -69,6 +69,10 @@ test("pure ASCII stays ordinary while phrase encoding remains reusable", () => {
     "Subject: ordinary ASCII\r\n",
   );
   assert.equal(
+    text(writeHeader("Subject", formatUnstructuredHeader("ordinary\tFWS"))),
+    "Subject: ordinary\tFWS\r\n",
+  );
+  assert.equal(
     text(writeHeader("To", formatUnstructuredHeader("Doe, Jane", "phrase"))),
     "To: Doe, Jane\r\n",
   );
