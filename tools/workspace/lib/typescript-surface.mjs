@@ -64,12 +64,18 @@ export const MILESTONE_5A_RUNTIME_EXPORTS = Object.freeze([
   "envelope", "NoRecipientsError",
 ]);
 
+/** The frozen result helpers and assertion error authorized by Milestone 5C. */
+export const MILESTONE_5C_RUNTIME_EXPORTS = Object.freeze([
+  "assertAccepted", "describeResult", "isRetryable", "SendFailedError",
+]);
+
 export const AUTHORIZED_RUNTIME_EXPORTS = Object.freeze([
   ...MILESTONE_3A_RUNTIME_EXPORTS,
   ...MILESTONE_3B_ERROR_CLASSES,
   ...MILESTONE_4A_ERROR_CLASSES,
   ...MILESTONE_4B_ERROR_CLASSES,
   ...MILESTONE_5A_RUNTIME_EXPORTS,
+  ...MILESTONE_5C_RUNTIME_EXPORTS,
 ]);
 
 export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
@@ -78,6 +84,7 @@ export const AUTHORIZED_ERROR_CLASSES = Object.freeze([
   ...MILESTONE_4A_ERROR_CLASSES,
   ...MILESTONE_4B_ERROR_CLASSES,
   "NoRecipientsError",
+  "SendFailedError",
 ]);
 
 /** Repo-relative when the file is inside the repository, absolute otherwise. */
@@ -113,7 +120,7 @@ export function createMessageProgram(ts) {
 /**
  * The names the package barrel actually exports, and whether each has a value side.
  *
- * Milestones 3A–5A permit only their explicitly authorized runtime functions and error classes.
+ * Milestones 3A–5C permit only their explicitly authorized runtime functions and error classes.
  * All other names remain type-only.
  */
 export function readBarrelExports(ts, program) {

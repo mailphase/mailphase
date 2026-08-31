@@ -50,6 +50,17 @@ test("error names, codes and prototype chains survive both builds", () => {
       assert.ok(error instanceof runtime.MessageError);
       assert.ok(error instanceof Constructor);
     }
+
+    const result = Object.freeze({ kind: "notSent" });
+    const failed = new runtime.SendFailedError(result);
+    assert.equal(failed.name, "SendFailedError");
+    assert.equal(failed.code, "MP_SEND_FAILED");
+    assert.strictEqual(failed.result, result);
+    assert.ok(failed instanceof Error);
+    assert.ok(failed instanceof runtime.MailphaseError);
+    assert.ok(!(failed instanceof runtime.MessageError));
+    assert.ok(failed instanceof runtime.SendFailedError);
+    assert.throws(() => { failed.result = Object.freeze({ kind: "accepted" }); }, TypeError);
   }
 });
 
@@ -60,8 +71,10 @@ test("ESM and CommonJS expose the same authorized runtime surface and behavior",
     "InvalidListUnsubscribeError", "MailphaseError", "MessageError",
     "NoRecipientsError",
     "OrphanedInlineError", "ReservedHeaderError",
+    "SendFailedError",
     "UnfoldableHeaderError",
-    "cidUrl", "contentId", "envelope", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
+    "assertAccepted", "cidUrl", "contentId", "describeResult", "envelope", "envelopeMailbox",
+    "isRetryable", "mailbox", "parseMailbox", "parseMailboxList",
   ];
   assert.deepEqual(Object.keys(esm).sort(), expected);
   assert.deepEqual(Object.keys(cjs).filter((name) => name !== "__esModule").sort(), expected);

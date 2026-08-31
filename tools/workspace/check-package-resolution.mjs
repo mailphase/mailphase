@@ -67,7 +67,7 @@ function checkTypes(type, tsc) {
       join(dir, "consumer.ts"),
       [
         'import type { SendResult, Capability, PreparedSubmission, Transport } from "@mailphase/message";',
-        'import { BoundaryCollisionError, contentId, envelope, mailbox, InvalidAddressError, NoRecipientsError, ReservedHeaderError, UnfoldableHeaderError } from "@mailphase/message";',
+        'import { assertAccepted, BoundaryCollisionError, contentId, describeResult, envelope, isRetryable, mailbox, InvalidAddressError, NoRecipientsError, ReservedHeaderError, SendFailedError, UnfoldableHeaderError } from "@mailphase/message";',
         "",
         "declare const result: SendResult;",
         "declare const submission: PreparedSubmission;",
@@ -82,6 +82,11 @@ function checkTypes(type, tsc) {
         'export const boundaryCode: string = new BoundaryCollisionError("--mp-b0").code;',
         'export const noRecipientCode: string = new NoRecipientsError().code;',
         'export const explicitEnvelope = envelope({ reversePath: null, forwardPaths: ["dana@example.com"] });',
+        "export const resultDescription: string = describeResult(result);",
+        "export const resultRetryable: boolean = isRetryable(result);",
+        "export function requireAccepted(value: SendResult): string { assertAccepted(value); return value.acceptedAt; }",
+        "declare const failed: SendFailedError;",
+        "export const failedResult: SendResult = failed.result;",
         "export function kind(): string {",
         "  switch (result.kind) {",
         '    case "accepted": return result.acceptedAt;',
@@ -139,11 +144,15 @@ export function verifyResolution() {
         'const list = mailphase.parseMailboxList("dana@example.com, sam@example.com");',
         'const cid = mailphase.contentId("a%b?c@example.com");',
         'const envelope = mailphase.envelope({ reversePath: null, forwardPaths: ["dana@EXAMPLE.com", "dana@example.com"] });',
+        'const accepted = { kind: "accepted", transport: { name: "smoke" }, recipients: [], retry: { action: "doNotRetry" } };',
+        'const notSent = { kind: "notSent", reason: "transportError", transport: { name: "smoke" }, recipients: [], retry: { action: "retry" } };',
+        "let sendFailedCode;",
+        "try { mailphase.assertAccepted(notSent); } catch (error) { sendFailedCode = error.code; }",
         "let code;",
         'try { mailphase.envelopeMailbox("Dana <dana@example.com>"); } catch (error) { code = error.code; }',
         "let noRecipientsCode;",
         'try { mailphase.envelope({ reversePath: null, forwardPaths: [] }); } catch (error) { noRecipientsCode = error.code; }',
-        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code, envelope, noRecipientsCode }));',
+        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code, envelope, noRecipientsCode, description: mailphase.describeResult(accepted), retryable: mailphase.isRetryable(notSent), sendFailedCode }));',
         "",
       ].join("\n"),
       "consumer.mjs",
@@ -159,6 +168,9 @@ export function verifyResolution() {
     if (parsed.cidUrl !== "cid:a%25b%3Fc@example.com") problems.push("ESM cidUrl behavior differed");
     if (parsed.code !== "MP_INVALID_ADDRESS") problems.push("ESM error code behavior differed");
     if (parsed.noRecipientsCode !== "MP_NO_RECIPIENTS") problems.push("ESM NoRecipientsError behavior differed");
+    if (parsed.description !== "smoke: accepted for delivery for 0 recipient(s).") problems.push("ESM describeResult behavior differed");
+    if (parsed.retryable !== true) problems.push("ESM isRetryable behavior differed");
+    if (parsed.sendFailedCode !== "MP_SEND_FAILED") problems.push("ESM assertAccepted behavior differed");
     if (JSON.stringify(parsed.envelope?.forwardPaths) !== JSON.stringify(["dana@example.com"])) {
       problems.push("ESM envelope de-duplication differed");
     }
@@ -177,11 +189,15 @@ export function verifyResolution() {
         'const list = mailphase.parseMailboxList("dana@example.com, sam@example.com");',
         'const cid = mailphase.contentId("a%b?c@example.com");',
         'const envelope = mailphase.envelope({ reversePath: null, forwardPaths: ["dana@EXAMPLE.com", "dana@example.com"] });',
+        'const accepted = { kind: "accepted", transport: { name: "smoke" }, recipients: [], retry: { action: "doNotRetry" } };',
+        'const notSent = { kind: "notSent", reason: "transportError", transport: { name: "smoke" }, recipients: [], retry: { action: "retry" } };',
+        "let sendFailedCode;",
+        "try { mailphase.assertAccepted(notSent); } catch (error) { sendFailedCode = error.code; }",
         "let code;",
         'try { mailphase.envelopeMailbox("Dana <dana@example.com>"); } catch (error) { code = error.code; }',
         "let noRecipientsCode;",
         'try { mailphase.envelope({ reversePath: null, forwardPaths: [] }); } catch (error) { noRecipientsCode = error.code; }',
-        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).filter((k) => k !== "__esModule").sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code, envelope, noRecipientsCode }));',
+        'console.log(JSON.stringify({ runtimeExports: Object.keys(mailphase).filter((k) => k !== "__esModule").sort(), box, listFrozen: Object.isFrozen(list), cidUrl: mailphase.cidUrl(cid), code, envelope, noRecipientsCode, description: mailphase.describeResult(accepted), retryable: mailphase.isRetryable(notSent), sendFailedCode }));',
         "",
       ].join("\n"),
       "consumer.cjs",
@@ -197,6 +213,9 @@ export function verifyResolution() {
     if (parsed.cidUrl !== "cid:a%25b%3Fc@example.com") problems.push("CJS cidUrl behavior differed");
     if (parsed.code !== "MP_INVALID_ADDRESS") problems.push("CJS error code behavior differed");
     if (parsed.noRecipientsCode !== "MP_NO_RECIPIENTS") problems.push("CJS NoRecipientsError behavior differed");
+    if (parsed.description !== "smoke: accepted for delivery for 0 recipient(s).") problems.push("CJS describeResult behavior differed");
+    if (parsed.retryable !== true) problems.push("CJS isRetryable behavior differed");
+    if (parsed.sendFailedCode !== "MP_SEND_FAILED") problems.push("CJS assertAccepted behavior differed");
     if (JSON.stringify(parsed.envelope?.forwardPaths) !== JSON.stringify(["dana@example.com"])) {
       problems.push("CJS envelope de-duplication differed");
     }

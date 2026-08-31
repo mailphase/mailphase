@@ -54,7 +54,14 @@ import type {
   TransportCapabilities,
   Warning,
 } from "../../src/index.js";
-import { envelope as constructEnvelope, NoRecipientsError } from "../../src/index.js";
+import {
+  assertAccepted,
+  describeResult,
+  envelope as constructEnvelope,
+  isRetryable,
+  NoRecipientsError,
+  SendFailedError,
+} from "../../src/index.js";
 
 // ── 1. Every frozen §24.1 shared type name is importable ──────────────────────────────────────
 //
@@ -378,3 +385,14 @@ export const bytes: Uint8Array = serialized.bytesSync;
 export const transmitted: Uint8Array = serialized.toEml();
 export const archival: Uint8Array = serialized.toEml({ projection: "archival" });
 export const partial: PartiallyAccepted["deferred"] = [];
+
+// Result helpers preserve the four-variant model. The assertion helper is the sole explicit
+// opt-in to exception semantics and narrows to Accepted for the remainder of the scope.
+export function assertedAccepted(result: SendResult): string {
+  assertAccepted(result);
+  return result.acceptedAt;
+}
+export const described: string = describeResult(anyResult);
+export const retryableResult: boolean = isRetryable(anyResult);
+declare const failed: SendFailedError;
+export const failedResult: SendResult = failed.result;
