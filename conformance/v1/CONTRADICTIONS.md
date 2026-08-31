@@ -12,8 +12,8 @@ closed.
 
 Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
 that opened them. One entry — `CONTRADICTION-001` — has been closed that way; every other entry
-stands exactly as first written. Milestone 4C adds one determinism contradiction and two
-representation gaps without changing any earlier record.
+stands exactly as first written. Milestone 5C adds one result-model contradiction and one
+recipient-logging authority gap without changing any earlier record.
 
 Cases that depend on an entry name it in their `unresolved` field, which
 `tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable, and it
@@ -28,9 +28,11 @@ is what a future reader needs.
 | `CONTRADICTION-004` | Doctrine contradicts doctrine | context-dependent warning ownership | warning analysis requiring serialization context or bytes |
 | `CONTRADICTION-005` | Doctrine contradicts doctrine | default calendar MIME-tree placement and attach-copy behavior | `mime.09`, `mime.10` |
 | `CONTRADICTION-006` | Doctrine contradicts doctrine | deterministic serialization with `timezone: "local"` | whole-message serialization in local-timezone mode |
+| `CONTRADICTION-007` | Doctrine contradicts doctrine | canonical SMTP-to-`CompletionUnknown` recipient-status mapping | future SMTP post-dot ambiguity classification |
 | `AUTHORITY-GAP-001` | Frozen authority omits required data | the §8.6 media-type inference table | attachments without explicit `mediaType` |
 | `AUTHORITY-GAP-002` | Frozen authority omits required bytes | the wire representation of `list.post: false` | messages using that List field value |
 | `AUTHORITY-GAP-003` | Frozen types erase a semantic distinction | normalization of custom-header `string` versus branded `MessageId` | future `compose()` normalization of typed custom Message-ID values |
+| `AUTHORITY-GAP-004` | Frozen authority provides no option owner | plaintext recipient opt-in for parameterless `SendResult.toJSON()` | queue-safe result records with `logRecipients: true` |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
 | `CORPUS-AMBIGUITY-004` | Doctrine under-specifies | a parameter expectation | `file.05` |
@@ -495,3 +497,57 @@ which variant a bare runtime string was intended to be. Public `compose()` remai
 
 **What must happen.** Product authority must provide a runtime-reified Message-ID value or choose
 an unambiguous custom-header representation before public normalization is implemented.
+
+---
+
+## CONTRADICTION-007 — `CompletionUnknown` both preserves and erases known RCPT replies
+
+**Status: OPEN. Blocks only the SMTP-specific mapping of RCPT-stage recipient outcomes into
+`CompletionUnknown`.**
+
+Product Doctrine §15.2 freezes the general recipient-outcome rule: a recipient status is what the
+server actually said about that recipient, and `accepted`, `rejected` and `deferred` are used when
+a per-recipient reply was read. An SMTP recipient that returned `250` at `RCPT TO` therefore has a
+known `accepted` state even if the server later fails to reply after the terminating dot.
+
+Product Doctrine §15.5's frozen `CompletionUnknown` JSON example instead renders every at-risk
+recipient with `status: "unknown"`. SMTP must have accepted each such recipient at `RCPT TO` before
+the client could transmit DATA, so that example replaces known per-recipient replies with an
+epistemic message-level state.
+
+Those readings cannot both govern the same SMTP result. Preserving `accepted` follows §15.2's
+general rule and keeps the actual server reply; rewriting it to `unknown` follows the only authored
+`CompletionUnknown` record example and may better communicate downstream uncertainty.
+
+**What Milestone 5C does.** The generic result kernel can represent `CompletionUnknown` and
+preserves the explicit status supplied by its future transport caller. It accepts `unknown` only
+for this result variant, but it does not rewrite a supplied RCPT-stage `accepted` status to
+`unknown` and does not claim which status an SMTP classifier must supply. Tests establish that
+both states are representable without selecting a canonical SMTP mapping.
+
+**What must happen.** Product authority must state whether §15.2 or the §15.5 example controls the
+SMTP post-dot mapping. The future SMTP classifier remains blocked on that one decision. The
+implementation record is
+`docs/implementation-decisions/0013-completion-unknown-recipient-status-blocker.md`.
+
+---
+
+## AUTHORITY-GAP-004 — parameterless `toJSON()` has no owner for `logRecipients`
+
+**Status: OPEN. Blocks only plaintext-recipient result records; the safe hashed default is fully
+specified and implemented.**
+
+Product Doctrine §§15.2, 15.5 and 17.5 freeze `result.toJSON()` as synchronous and parameterless.
+Section 21.4 says recipient addresses appear only when `logRecipients: true`, and §26.3 assigns
+`MAILPHASE_LOG_RECIPIENTS` to events, but no `SendResult`, `toJSON()`, `Transport`, result-helper or
+constructor signature supplies that option. No frozen authority says whether result records read
+an environment variable, capture an observer setting, or receive policy at construction time.
+
+Adding a `toJSON(options)` parameter would change §24.1, reading mutable global state would make a
+result's record nondeterministic, and placing the option on an unrelated public contract would
+invent API. Milestone 5C therefore implements only the authoritative safe default:
+`sha256(lowercased addr-spec)[0:16]` replaces every recipient address occurrence in the record.
+
+**What must happen.** Product authority must assign `logRecipients` to a public lifecycle owner
+before plaintext-recipient result records can exist. The implementation record is
+`docs/implementation-decisions/0014-send-record-recipient-logging-gap.md`.
