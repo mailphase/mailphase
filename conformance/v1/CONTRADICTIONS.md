@@ -11,9 +11,9 @@ avoid depending on it where that was possible, and what must happen before the q
 closed.
 
 Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
-that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other ten
-stand exactly as first written. Milestone 4B adds one more unresolved product contradiction without
-changing any earlier record.
+that opened them. One entry — `CONTRADICTION-001` — has been closed that way; every other entry
+stands exactly as first written. Milestone 4C adds one determinism contradiction and two
+representation gaps without changing any earlier record.
 
 Cases that depend on an entry name it in their `unresolved` field, which
 `tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable, and it
@@ -27,7 +27,10 @@ is what a future reader needs.
 | `CONTRADICTION-003` | Doctrine contradicts doctrine | `compose()` and the Message-ID lifecycle | `mid.*` and every composed message with no explicit `messageId` |
 | `CONTRADICTION-004` | Doctrine contradicts doctrine | context-dependent warning ownership | warning analysis requiring serialization context or bytes |
 | `CONTRADICTION-005` | Doctrine contradicts doctrine | default calendar MIME-tree placement and attach-copy behavior | `mime.09`, `mime.10` |
+| `CONTRADICTION-006` | Doctrine contradicts doctrine | deterministic serialization with `timezone: "local"` | whole-message serialization in local-timezone mode |
 | `AUTHORITY-GAP-001` | Frozen authority omits required data | the §8.6 media-type inference table | attachments without explicit `mediaType` |
+| `AUTHORITY-GAP-002` | Frozen authority omits required bytes | the wire representation of `list.post: false` | messages using that List field value |
+| `AUTHORITY-GAP-003` | Frozen types erase a semantic distinction | normalization of custom-header `string` versus branded `MessageId` | future `compose()` normalization of typed custom Message-ID values |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
 | `CORPUS-AMBIGUITY-004` | Doctrine under-specifies | a parameter expectation | `file.05` |
@@ -429,3 +432,66 @@ neither holds, which `falsification.test.mjs` demonstrates.
 
 **What must happen.** If a future doctrine revision specifies the regeneration sequence, the
 alternative can collapse to a single golden under a new case id.
+
+---
+
+## CONTRADICTION-006 — `timezone: "local"` cannot satisfy cross-platform determinism
+
+**Status: OPEN. Blocks only whole-message serialization with the local-timezone mode.**
+
+§9.1 freezes `SerializationContext.timezone` as `"utc" | "local" | number`. Section 9.2 then
+requires byte-identical output on every supported runtime and platform when all context fields are
+equal. A context whose `timezone` field equals `"local"` does not contain a numeric UTC offset or
+time-zone identifier. The same instant can therefore render with different clock fields and zone
+offsets on hosts in Chicago, Berlin and UTC even though the `Message`, callback results and every
+context field are equal.
+
+Reading the process timezone would violate the stated pure input boundary and the cross-platform
+claim. Treating `"local"` as UTC, capturing a hidden offset, or using a platform time-zone database
+would silently redefine either the mode or the determinism guarantee.
+
+**What Milestone 4C does.** UTC and explicit numeric-minute offsets are deterministic and are
+implemented. The internal whole-message kernel returns this blocker for `"local"`; it does not
+consult host locale or timezone state.
+
+**What must happen.** Product authority must either supply the local offset as explicit context,
+weaken the cross-platform claim for this mode, or remove/redefine `"local"`.
+
+---
+
+## AUTHORITY-GAP-002 — `list.post: false` has no frozen wire representation
+
+**Status: OPEN. Blocks only emission of that List field value.**
+
+§6.5 freezes `list.post?: string | false`, but specifies wire bytes only for
+`List-Unsubscribe` and `List-Unsubscribe-Post`. Neither the doctrine, authored cases, goldens nor
+DERIVATION.md says whether `false` emits `List-Post: NO`, omits the field, or uses another
+representation. Choosing one would create product bytes from convention rather than authority.
+
+**What Milestone 4C does.** String-valued `List-Post` and every other authored List value are
+emitted. `post: false` returns this blocker and performs no serialization.
+
+**What must happen.** Product authority must freeze the exact field-body bytes and add a
+discriminating conformance case.
+
+---
+
+## AUTHORITY-GAP-003 — custom-header strings erase the branded Message-ID distinction
+
+**Status: OPEN. Blocks future public-input normalization, not the explicitly normalized byte
+kernel.**
+
+§6.4 and the public contract distinguish `string` from branded `MessageId` inside `HeaderValue` so
+that one is unstructured while the other uses Message-ID formatting. `MessageId` is a branded
+TypeScript `string`; its brand does not exist at runtime. Consequently a value typed as
+`MessageId` and an identical ordinary string are observably the same value when `compose()` later
+receives the `headers` record. Syntax guessing would reinterpret ordinary strings, while treating
+all strings as unstructured would discard the promised typed form.
+
+**What Milestone 4C does.** Its internal already-normalized model has explicit `unstructured`,
+`date`, `number` and `messageIds` variants and serializes each deterministically. It does not guess
+which variant a bare runtime string was intended to be. Public `compose()` remains blocked by
+`CONTRADICTION-003` independently.
+
+**What must happen.** Product authority must provide a runtime-reified Message-ID value or choose
+an unambiguous custom-header representation before public normalization is implemented.
