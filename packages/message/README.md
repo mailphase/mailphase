@@ -1,11 +1,11 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–5A message and envelope safety foundation.**
+> **Status: frozen contracts plus the Milestones 3A–5B message, envelope, and submission safety foundation.**
 > The narrow public address/Content-ID and explicit-envelope APIs, with their programmer-error
 > hierarchy, are real runtime behavior. The context-independent message validator, serializer,
-> MIME, whole-message, and envelope-derivation kernels are internal groundwork, not new public
+> MIME, whole-message, envelope-derivation, PreparedSubmission, and capability-gate kernels are internal groundwork, not new public
 > helper APIs. There is still no `compose()`, `revise()`, `Message` construction, public
-> `serialize()`, public `deriveEnvelope(Message)`, transport, or placeholder for
+> `serialize()`, public `deriveEnvelope(Message)`, public `prepared()`, transport, or placeholder for
 > any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
@@ -107,8 +107,34 @@ override-derived, and explicit envelopes so later preparation can enforce `custo
 widening the public `Envelope` contract or misusing `Envelope.requires`.
 
 Public `deriveEnvelope(Message)` remains absent because the Message runtime remains blocked by
-`CONTRADICTION-003`. SMTP DSN command emission and `PreparedSubmission` capability refusal are also
-later work.
+`CONTRADICTION-003`. SMTP DSN command emission remains later work.
+
+## Internal PreparedSubmission and capability-gate kernel now implemented
+
+The internal 5B layer accepts only an explicit already-serialized `transmitted` view plus an
+immutable runtime `Envelope`. It copies the canonical bytes once, returns a fresh `Uint8Array` from
+every `bytes()` call, creates a fresh Web `ReadableStream` on every `stream()` call, and never sees a
+`Message` or performs serialization. Archival projection is refused synchronously from its
+structural projection tag before bytes are inspected; see
+[implementation decision 0012](../../docs/implementation-decisions/0012-prepared-projection-identity.md).
+
+Requirements are aggregated once in the frozen capability order. Signed state adds `rawMime`;
+override-derived and explicit envelope provenance add `customEnvelope`; DSN, SMTPUTF8, 8BITMIME and
+Bcc requirements survive their earlier layers; and an idempotency key adds the sole soft requirement
+`idempotencyKeys`. Provenance remains hidden and `Envelope.requires` is not misused to carry it.
+
+One exhaustive internal evaluator maps every `Capability` to the exact `TransportCapabilities`
+field, separates missing hard requirements from unsupported soft idempotency, and has no access to
+submission bytes. It returns the data a future transport needs for `capabilityUnsatisfied`, but does
+not construct a `SendResult`, perform I/O, or silently discard an idempotency key.
+
+An explicitly supplied `StructuredProjection` is deeply cloned and protected from mutation. When it
+is absent, it stays absent: the kernel never parses MIME to fabricate provider fields. Public
+`prepared()` remains absent until the runtime `SerializedMessage` exists, and no Transport is
+implemented.
+
+> A transport receives prepared bytes and an envelope. It never receives a Message and never gets
+> permission to serialize one.
 
 ## Internal serializer safety and encoding kernel now implemented
 
@@ -343,10 +369,10 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus eighteen authorized runtime
 exports: seven address/Content-ID/envelope functions and eleven error classes. Internal parsers,
-serializer encoders, MIME/whole-message/envelope derivation, provenance, header writing, IDNA,
-Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not re-exported, and the `exports`
-map allows no package deep import. A compiler-backed gate fails if a name goes missing or an extra
-one appears.
+serializer encoders, MIME/whole-message/envelope derivation, preparation, capability evaluation,
+provenance, header writing, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are
+not re-exported, and the `exports` map allows no package deep import. A compiler-backed gate fails
+if a name goes missing or an extra one appears.
 
 ## Authority
 

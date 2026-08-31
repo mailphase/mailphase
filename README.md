@@ -13,11 +13,11 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Contracts and the serializer/MIME/whole-message/envelope safety foundation exist
+## Contracts and the message/envelope/submission safety foundation exist
 
-Milestones 3A–5A establish the narrow public address/identity and explicit-envelope runtime plus the
-internal, context-independent message-safety, serializer, MIME-assembly, whole-message, and envelope
-derivation kernels in `@mailphase/message`: address constructors and readers,
+Milestones 3A–5B establish the narrow public address/identity and explicit-envelope runtime plus the
+internal, context-independent message-safety, serialization, MIME-assembly, whole-message, envelope
+derivation, PreparedSubmission, and capability-gate kernels in `@mailphase/message`: address constructors and readers,
 dependency-free internationalized-domain normalization, SMTPUTF8 requirement metadata, Content-ID
 helpers, quoted-local policy support, custom-header and structured `List-*` validation, body and
 content-source structural validation, calendar normalization, deterministic warning analysis,
@@ -27,11 +27,11 @@ boundary allocation and collision refusal, immutable `MimeNode` reporting, Conte
 serialization, canonical top-level header ordering, mailbox/identity/List/priority/custom-header
 emission, whole-message MIME integration, transmitted and archival Bcc projections, explicit
 immutable Envelope construction, null reverse paths, recipient de-duplication, DSN request
-normalization, exact sizing, capability aggregation, and stable programmer-error codes. There is
-still no `compose()`, `revise()`,
+normalization, exact sizing, replayable prepared-byte ownership, transmitted-projection refusal,
+hard/soft capability evaluation, and stable programmer-error codes. There is still no `compose()`, `revise()`,
 `Message` construction, public `serialize()`, `SerializedMessage`,
 calendar final-tree placement, filename profiles, source I/O, media-type inference, public
-`deriveEnvelope(Message)`, `PreparedSubmission`, SMTP client, DKIM signer, transport, facade, or CLI.
+`deriveEnvelope(Message)`, public `prepared()`, SMTP client, DKIM signer, transport, facade, or CLI.
 
 Message headers and the SMTP envelope are independent authorities. The explicit `envelope()` API
 validates and freezes delivery paths without rewriting visible `To`, `Cc`, or `Bcc` fields; the
@@ -66,6 +66,8 @@ reification of custom-header Message-ID values are isolated in
 [0010](docs/implementation-decisions/0010-custom-header-message-id-reification-gap.md).
 The stable machine code for the frozen `NoRecipientsError` class is recorded in
 [implementation decision 0011](docs/implementation-decisions/0011-no-recipients-error-code.md).
+Preparation's structural reliance on the transmitted projection identity is recorded in
+[implementation decision 0012](docs/implementation-decisions/0012-prepared-projection-identity.md).
 The dependency-free IDNA behavior is recorded in
 [implementation decision 0003](docs/implementation-decisions/0003-idna2008-web-platform-profile.md).
 None of those gaps is filled with host state, current registry data, or a local lifecycle invention.
@@ -129,7 +131,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity and explicit-envelope primitives, plus internal validation/serializer/MIME/whole-message/envelope kernels. Compose, public serialization and public Message-derived envelopes remain pending. Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity and explicit-envelope primitives, plus internal validation/serialization/envelope/prepared-submission kernels. Compose, public serialization, public Message-derived envelopes and public preparation remain pending. Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -174,7 +176,7 @@ pnpm run verify
 | Resolution | `pnpm run resolution:verify` | Real external ESM and CommonJS consumers resolve and exercise equivalent runtime behavior; types resolve under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
-| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, header-emission, RFC 2047, folding, EOL, QP, Base64, transfer-selection, MIME derivation, multipart layout, boundaries, whole-message ordering/projections/size, explicit and derived envelopes, DSN normalization, determinism, primitive and complete-golden kernel conformance, falsification, schema, manifest and workspace tests. |
+| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, header-emission, RFC 2047, folding, EOL, QP, Base64, transfer-selection, MIME derivation, multipart layout, boundaries, whole-message ordering/projections/size, explicit and derived envelopes, DSN normalization, prepared-byte replay, hard/soft capability evaluation, determinism, primitive and complete-golden kernel conformance, falsification, schema, manifest and workspace tests. |
 | Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
 
 Individual commands:

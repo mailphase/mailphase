@@ -111,7 +111,12 @@ jobs:
         # from RFC 5322 bytes. Public deriveEnvelope(Message) remains blocked by CONTRADICTION-003.
         run: pnpm run test:envelope-kernel
 
-      - name: Message-safety, serializer/MIME/whole-message/envelope kernels, conformance and authority tests
+      - name: Prepared bytes, projection refusal, provenance and hard-soft capability gate
+        # Exercises the internal transport boundary without exporting public prepared(), creating
+        # a Transport, or mapping capability findings into SendResult runtime values.
+        run: pnpm run test:prepared-submission-kernel
+
+      - name: Message-safety, serialization/envelope/submission kernels, conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification
