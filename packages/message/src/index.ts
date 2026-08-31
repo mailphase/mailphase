@@ -5,11 +5,11 @@
  * > reproduce exactly, and tells you what the server actually did with it — including when it
  * > cannot know.
  *
- * **Public runtime behaviour is limited to the narrow address/Content-ID safety layer and the
- * authorized programmer-error classes.** Internal context-free validation, serializer, MIME, and
- * whole-message kernels now support future composition and byte emission, but there is still no `compose()`,
- * `serialize()` or envelope derivation. Those arrive in later milestones, and until they do this
- * package deliberately ships no placeholder.
+ * **Public runtime behaviour is limited to the narrow address/Content-ID safety layer, explicit
+ * envelope construction, and the authorized programmer-error classes.** Internal context-free
+ * validation, serializer, MIME, whole-message, and envelope-derivation kernels support later
+ * stages, but there is still no `compose()`, `serialize()` or public `deriveEnvelope(Message)`.
+ * Those arrive in later milestones, and until they do this package deliberately ships no placeholder.
  *
  * ## The four boundaries this file exists to make mechanical
  *
@@ -46,10 +46,11 @@
  *
  * ## What is exported
  *
- * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID
- * and error runtime names authorized by Milestones 3A–4B. Internal parsers, serializer encoders,
- * MIME and whole-message assembly, header writer, normalization, warning analysis, IDNA and SMTPUTF8 metadata are
- * not re-exported, and the package `exports` map permits no deep package import.
+ * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID,
+ * explicit-envelope, and error runtime names authorized by Milestones 3A–5A. Internal parsers,
+ * serializer encoders, MIME/whole-message/envelope derivation, header writing, normalization,
+ * warning analysis, IDNA and SMTPUTF8 metadata are not re-exported, and the package `exports` map
+ * permits no deep package import.
  */
 
 export { envelopeMailbox, mailbox, parseMailbox, parseMailboxList } from "./address.js";
@@ -62,6 +63,7 @@ export {
   InvalidListUnsubscribeError,
   MailphaseError,
   MessageError,
+  NoRecipientsError,
   OrphanedInlineError,
   ReservedHeaderError,
   UnfoldableHeaderError,
@@ -101,6 +103,7 @@ export type {
 } from "./serialization.js";
 
 // ── envelope ──────────────────────────────────────────────────────────────────────────────────
+export { envelope } from "./envelope.js";
 export type { Dsn, Envelope, EnvelopeOverride } from "./envelope.js";
 
 // ── capabilities and transport ────────────────────────────────────────────────────────────────

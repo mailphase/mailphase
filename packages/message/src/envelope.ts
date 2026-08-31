@@ -10,6 +10,7 @@
 
 import type { Capability } from "./capability.js";
 import type { EnvelopeMailbox, ReversePath } from "./address.js";
+import { constructExplicitEnvelope } from "./internal/envelope-kernel.js";
 
 /**
  * Delivery-status-notification request parameters (§11.5).
@@ -61,3 +62,18 @@ export type EnvelopeOverride = {
   readonly to?: readonly string[];
   readonly dsn?: Dsn;
 };
+
+/**
+ * Construct one explicit SMTP envelope. Message headers are not read or rewritten.
+ *
+ * `reversePath: null` is SMTP `<>`; empty strings and the literal `"<>"` are invalid addresses.
+ * Forward paths are normalized by the single address grammar, de-duplicated using a
+ * case-sensitive local part and case-insensitive domain, and must retain at least one recipient.
+ */
+export function envelope(spec: {
+  readonly reversePath: ReversePath;
+  readonly forwardPaths: string[];
+  readonly dsn?: Dsn;
+}): Envelope {
+  return constructExplicitEnvelope(spec);
+}

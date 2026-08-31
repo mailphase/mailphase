@@ -96,3 +96,11 @@ export class BoundaryCollisionError extends MessageError {
     this.name = "BoundaryCollisionError";
   }
 }
+
+/** An SMTP envelope has no recipient after normalization and de-duplication. */
+export class NoRecipientsError extends MessageError {
+  constructor() {
+    super("An envelope requires at least one forward path", "MP_NO_RECIPIENTS");
+    this.name = "NoRecipientsError";
+  }
+}
