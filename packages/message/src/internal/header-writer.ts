@@ -153,7 +153,9 @@ export function writeHeader(field: string, value: FormattedHeaderValue): Uint8Ar
   }
 
   const lines: string[] = [];
-  let line = `${field}: `;
+  // An explicitly empty unstructured value is distinct from an absent field. Emit `Field:` with
+  // no fabricated field-body whitespace; every non-empty value retains the canonical single SP.
+  let line = `${field}${value.parts[0]?.text === "" ? ":" : ": "}`;
 
   for (let index = 0; index < value.parts.length; index += 1) {
     const part = value.parts[index];
