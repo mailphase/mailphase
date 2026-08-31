@@ -62,6 +62,7 @@ export {
   MessageError,
   OrphanedInlineError,
   ReservedHeaderError,
+  UnfoldableHeaderError,
 } from "./errors.js";
 
 // ── addresses and identity ────────────────────────────────────────────────────────────────────

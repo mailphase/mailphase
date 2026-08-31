@@ -74,3 +74,14 @@ export class InvalidListUnsubscribeError extends MessageError {
     this.name = "InvalidListUnsubscribeError";
   }
 }
+
+/** A header cannot satisfy the RFC 5322 hard line limit at its legal fold boundaries. */
+export class UnfoldableHeaderError extends MessageError {
+  constructor(field: string, octets: number) {
+    super(
+      `Header ${JSON.stringify(field)} cannot be folded below the 998-octet hard limit (${octets} octets)`,
+      "MP_UNFOLDABLE_HEADER",
+    );
+    this.name = "UnfoldableHeaderError";
+  }
+}
