@@ -1,10 +1,12 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–4A safety and encoding foundation.** The narrow public
+> **Status: frozen contracts plus the Milestones 3A–4B safety, encoding, and MIME foundation.** The narrow public
 > address/Content-ID API and its programmer-error hierarchy are real runtime behavior. The
-> context-independent message validator and serializer kernel are internal groundwork, not new
+> context-independent message validator, serializer kernel, and MIME assembler are internal
+> groundwork, not new
 > public helper APIs. There is still no `compose()`, `revise()`, `Message` construction,
-> `serialize()`, MIME derivation, envelope derivation, transport, or placeholder for any of them.
+> public `serialize()`, whole-message assembly, envelope derivation, transport, or placeholder for
+> any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
 first-party package depends on this one and on nothing else of ours, and this one depends on
@@ -48,9 +50,9 @@ preserved; domain case is canonicalized. The dependency-free IDNA2008 core and t
 refusal of ContextJ/ContextO/right-to-left labels are documented in
 [implementation decision 0003](../../docs/implementation-decisions/0003-idna2008-web-platform-profile.md).
 
-`ContentId` stores one bare token. A future header writer will add `<...>`; `cidUrl()` adds `cid:`
-and RFC 2392 escaping. Wrapped tokens and already-prefixed `cid:` values are rejected so the same
-identity cannot enter through multiple representations. Random IDs use Web Crypto, never
+`ContentId` stores one bare token. The internal MIME part writer adds `<...>`; `cidUrl()` adds
+`cid:` and RFC 2392 escaping. Wrapped tokens and already-prefixed `cid:` values are rejected so the
+same identity cannot enter through multiple representations. Random IDs use Web Crypto, never
 `node:crypto`.
 
 Invalid syntax throws `InvalidAddressError` with `MP_INVALID_ADDRESS`. CR/LF/NUL address injection
@@ -74,8 +76,8 @@ The future `compose()` implementation now has one internal, context-independent 
   `calendarWithoutText`, and `listUnsubscribeWithoutOneClick`.
 
 These validators and analyzers are deliberately not exported. They validate semantic structure but
-do not emit a header, read a file, invoke a stream factory, fetch a URL, infer a media type, build a
-MIME tree, or create a `Message`. CR/LF/NUL rejection remains defense in depth; the future byte
+do not emit a header, read a file, invoke a stream factory, fetch a URL, infer a media type, or
+create a `Message`. CR/LF/NUL rejection remains defense in depth; the downstream byte
 writer must repeat the safety check at emission.
 
 The runtime error hierarchy now also includes `ReservedHeaderError` (`MP_RESERVED_HEADER`),
@@ -103,9 +105,40 @@ Input validation catches mistakes early; the header writer independently enforce
 byte emission and does not trust validated objects. Tests deliberately forge hostile internal
 values corresponding to every `inj.01`–`inj.05` origin and prove the common writer refuses them.
 
-These facilities are internal. They do not construct canonical whole-message headers, MIME nodes,
-multipart boundaries, filenames, sources, or `SerializedMessage` values. The only new public value
-is `UnfoldableHeaderError` with `MP_UNFOLDABLE_HEADER`.
+These facilities are internal. They do not construct canonical whole-message headers, filenames,
+sources, or `SerializedMessage` values. Milestone 4A's only public value was
+`UnfoldableHeaderError` with `MP_UNFOLDABLE_HEADER`.
+
+## Internal MIME tree and multipart assembly kernel now implemented
+
+The next internal layer now derives and emits every unblocked §7.2 shape for in-memory content:
+
+- `related` stays inside `alternative`, ordinary attachments stay at the outermost `mixed`, and
+  empty or one-child multipart levels collapse recursively;
+- alternatives retain the fixed `text → html` order, while inline-resource and attachment
+  collections retain caller order;
+- text, HTML, inline, and explicit-media-type attachment entities reuse the serializer transfer
+  kernel, and every MIME header passes through the same final-authority header writer;
+- `Content-ID` is emitted with brackets while the stored `ContentId` remains bare;
+- multipart boundaries are supplied by deterministic tree paths, validated, kept unique, and
+  checked against fully encoded child material before emission; and
+- the returned internal report uses the frozen public `MimeNode` shape and is deeply immutable.
+
+For all-in-memory fragments, `size` is exact and `preferEightBit` requirements are aggregated once
+as `eightBitMime`. File and stream sources are never consumed here. Missing attachment media types
+remain `AUTHORITY-GAP-001`, and only safe ASCII filenames needed by unambiguous MIME fixtures are
+passed through; no filename profile, fallback, or truncation behavior is implemented.
+
+Calendar leaf formatting is implemented, but final calendar placement is not. Section 7.2's
+alternative-only row conflicts with §7.4's default attach-copy mixed tree, so both `mime.09` and
+`mime.10` remain blocked by
+[implementation decision 0006](../../docs/implementation-decisions/0006-calendar-attach-copy-blocker.md).
+
+Boundary collisions take the error branch explicitly permitted by `bnd.02` and throw the new
+public `BoundaryCollisionError` (`MP_BOUNDARY_COLLISION`). The decision is recorded in
+[implementation decision 0007](../../docs/implementation-decisions/0007-boundary-collision-policy.md).
+The MIME functions themselves remain internal and cannot be imported through the package exports
+map; there is still no public `serialize()` or `SerializedMessage` runtime.
 
 ## Implementation blocker: Message-ID lifecycle
 
@@ -122,6 +155,8 @@ Two other authority limits are preserved rather than guessed:
 - the frozen media-type extension table is absent from the supplied authority, so explicit media
   types are preserved and syntax-checked while inference remains unimplemented; see
   [implementation decision 0005](../../docs/implementation-decisions/0005-media-type-table-authority-gap.md).
+- default calendar attach-copy placement conflicts with the frozen derivation table; see
+  [implementation decision 0006](../../docs/implementation-decisions/0006-calendar-attach-copy-blocker.md).
 
 Together with the Message-ID blocker and the dependency-free IDNA profile in
 [implementation decision 0003](../../docs/implementation-decisions/0003-idna2008-web-platform-profile.md),
@@ -244,9 +279,9 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus fifteen authorized runtime
-exports: six address/Content-ID values and nine error classes. Internal parsers, serializer
-encoders, header writer, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus sixteen authorized runtime
+exports: six address/Content-ID values and ten error classes. Internal parsers, serializer
+encoders, MIME assembly, header writer, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are not
 re-exported, and the `exports` map allows no package deep import. A compiler-backed gate fails if a
 name goes missing or an extra one appears.
 

@@ -96,7 +96,12 @@ jobs:
         # transfer selection, golden-fragment comparison and repeated-byte checks.
         run: pnpm run test:serializer-kernel
 
-      - name: Message-safety, serializer-kernel, primitive conformance and authority tests
+      - name: MIME derivation, multipart, boundary, CID and determinism vectors
+        # Exercises internal MIME fragments only. Full compose/serialize cases remain explicitly
+        # notEvaluated, and calendar placement remains blocked by CONTRADICTION-005.
+        run: pnpm run test:mime-kernel
+
+      - name: Message-safety, serializer/MIME kernels, primitive conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification

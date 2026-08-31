@@ -6,8 +6,8 @@
  * > cannot know.
  *
  * **Public runtime behaviour is limited to the narrow address/Content-ID safety layer and the
- * authorized programmer-error classes.** Internal context-free validation and serializer kernels
- * now support future composition and byte emission, but there is still no `compose()`,
+ * authorized programmer-error classes.** Internal context-free validation, serializer, and MIME
+ * kernels now support future composition and byte emission, but there is still no `compose()`,
  * `serialize()` or envelope derivation. Those arrive in later milestones, and until they do this
  * package deliberately ships no placeholder.
  *
