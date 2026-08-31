@@ -12,7 +12,8 @@ closed.
 
 Entries are closed by *adding* a dated `RESOLVED` section, never by editing or deleting the record
 that opened them. One entry — `CONTRADICTION-001` — has been closed that way; the other ten
-stand exactly as first written.
+stand exactly as first written. Milestone 4B adds one more unresolved product contradiction without
+changing any earlier record.
 
 Cases that depend on an entry name it in their `unresolved` field, which
 `tools/conformance/validate-corpus.mjs` reports on every run. The identifier is stable, and it
@@ -25,6 +26,7 @@ is what a future reader needs.
 | `CONTRADICTION-002` | Doctrine contradicts doctrine | the ASCII-fallback derivation | none (avoided by fixture choice) |
 | `CONTRADICTION-003` | Doctrine contradicts doctrine | `compose()` and the Message-ID lifecycle | `mid.*` and every composed message with no explicit `messageId` |
 | `CONTRADICTION-004` | Doctrine contradicts doctrine | context-dependent warning ownership | warning analysis requiring serialization context or bytes |
+| `CONTRADICTION-005` | Doctrine contradicts doctrine | default calendar MIME-tree placement and attach-copy behavior | `mime.09`, `mime.10` |
 | `AUTHORITY-GAP-001` | Frozen authority omits required data | the §8.6 media-type inference table | attachments without explicit `mediaType` |
 | `CORPUS-AMBIGUITY-001` | Doctrine under-specifies | every multipart golden | none (a reading was taken and recorded) |
 | `CORPUS-AMBIGUITY-002` | Catalog and doctrine may disagree | a warning expectation | `bcc.03` |
@@ -230,6 +232,49 @@ lifecycle.
 Product stewardship must assign context-dependent warnings to a lifecycle phase and reconcile
 §5.3, §5.4, §8.7, §9.1 and the public signatures. The implementation record is
 `docs/implementation-decisions/0004-warning-lifecycle-blocker.md`.
+
+---
+
+## CONTRADICTION-005 — the default calendar tree both has and lacks an attachment copy
+
+**Status: OPEN. Blocks final calendar tree placement and calendar attach-copy serialization.**
+
+Product Doctrine §7.2 row 9 freezes this input and structure:
+
+```text
+text + html + calendar
+→ multipart/alternative[
+    text/plain,
+    text/html,
+    text/calendar
+  ]
+```
+
+Product Doctrine §7.4 separately freezes `calendar.attachCopy` with a default of `true`, and says
+that Mailphase emits `text/calendar` inside the alternative **plus**, when `attachCopy` is true, a
+separate `application/ics` attachment at the outer `multipart/mixed` level. Applying that default
+to the §7.2 row 9 input requires an outer mixed level and an attachment that row 9 does not contain.
+
+The authored corpus preserves both observable shapes rather than resolving the default conflict:
+
+- `mime.09` is `text + html + calendar`, explicitly sets `attachCopy: false`, and expects only the
+  alternative tree.
+- `mime.10` is `text + html + calendar + attachments`, explicitly sets `attachCopy: true`, and
+  expects an outer mixed tree containing the `application/ics` copy before caller attachments.
+
+Those cases demonstrate the two explicit settings, but they cannot decide what the doctrine's
+default means for the row 9 input. The row itself names no `attachCopy: false` condition, while
+§7.4 makes the omitted value true.
+
+Milestone 4B implements the context-independent `text/calendar; method=<METHOD>; charset=UTF-8`
+leaf formatter. It does not select a final calendar tree, change the default, condition attach-copy
+behavior on ordinary attachments, change `mime.09`, or treat the corpus's explicit false value as
+an amendment to §7.2. Both `mime.09` and `mime.10` remain blocked at calendar-tree placement and
+their full authored serialization cases remain not evaluated.
+
+Product stewardship must make §7.2 and §7.4 state one consistent default tree before calendar
+placement is implemented. The implementation record is
+`docs/implementation-decisions/0006-calendar-attach-copy-blocker.md`.
 
 ---
 
