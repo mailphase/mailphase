@@ -4,7 +4,7 @@
  *
  * This is the check that makes the contract layer a contract. It answers, mechanically:
  *
- *  - are all 43 frozen §24.1 type names present, plus only Milestones 3A–4A's authorized values?
+ *  - are all 43 frozen §24.1 type names present, plus only Milestones 3A–4B's authorized values?
  *  - does every authorized runtime name have a real value side, with no placeholder surface?
  *  - is there an `any` anywhere in the declaration output?
  *  - has a `node:` import, a `Buffer` or a `NodeJS.*` type leaked into a package that must run on
@@ -78,7 +78,7 @@ export function checkPublicSignatures() {
   }
   for (const name of exported) {
     if (!authorized.includes(name)) {
-      problems.push(`undocumented public export: ${name} is not authorized by §24.1 / Milestones 3A–4A`);
+      problems.push(`undocumented public export: ${name} is not authorized by §24.1 / Milestones 3A–4B`);
     }
   }
 

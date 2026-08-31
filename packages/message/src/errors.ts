@@ -85,3 +85,14 @@ export class UnfoldableHeaderError extends MessageError {
     this.name = "UnfoldableHeaderError";
   }
 }
+
+/** A multipart boundary would be ambiguous inside the fully encoded child material. */
+export class BoundaryCollisionError extends MessageError {
+  constructor(boundary: string) {
+    super(
+      `MIME boundary ${JSON.stringify(boundary)} collides with encapsulated content`,
+      "MP_BOUNDARY_COLLISION",
+    );
+    this.name = "BoundaryCollisionError";
+  }
+}

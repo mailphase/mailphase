@@ -47,14 +47,15 @@
  * ## What is exported
  *
  * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID
- * and error runtime names authorized by Milestones 3A–4A. Internal parsers, serializer encoders,
- * header writer, normalization, warning analysis, IDNA and SMTPUTF8 metadata are not re-exported,
- * and the package `exports` map permits no deep package import.
+ * and error runtime names authorized by Milestones 3A–4B. Internal parsers, serializer encoders,
+ * MIME assembly, header writer, normalization, warning analysis, IDNA and SMTPUTF8 metadata are
+ * not re-exported, and the package `exports` map permits no deep package import.
  */
 
 export { envelopeMailbox, mailbox, parseMailbox, parseMailboxList } from "./address.js";
 export { cidUrl, contentId } from "./content-id.js";
 export {
+  BoundaryCollisionError,
   EmptyMessageError,
   HeaderInjectionError,
   InvalidAddressError,
