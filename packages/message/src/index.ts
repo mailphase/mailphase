@@ -6,8 +6,8 @@
  * > cannot know.
  *
  * **Public runtime behaviour is limited to the narrow address/Content-ID safety layer and the
- * authorized programmer-error classes.** Internal context-free validation, serializer, and MIME
- * kernels now support future composition and byte emission, but there is still no `compose()`,
+ * authorized programmer-error classes.** Internal context-free validation, serializer, MIME, and
+ * whole-message kernels now support future composition and byte emission, but there is still no `compose()`,
  * `serialize()` or envelope derivation. Those arrive in later milestones, and until they do this
  * package deliberately ships no placeholder.
  *
@@ -48,7 +48,7 @@
  *
  * Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus the address, Content-ID
  * and error runtime names authorized by Milestones 3A–4B. Internal parsers, serializer encoders,
- * MIME assembly, header writer, normalization, warning analysis, IDNA and SMTPUTF8 metadata are
+ * MIME and whole-message assembly, header writer, normalization, warning analysis, IDNA and SMTPUTF8 metadata are
  * not re-exported, and the package `exports` map permits no deep package import.
  */
 

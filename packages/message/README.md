@@ -1,11 +1,11 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–4B safety, encoding, and MIME foundation.** The narrow public
+> **Status: frozen contracts plus the Milestones 3A–4C safety, encoding, MIME, and whole-message foundation.** The narrow public
 > address/Content-ID API and its programmer-error hierarchy are real runtime behavior. The
-> context-independent message validator, serializer kernel, and MIME assembler are internal
+> context-independent message validator, serializer kernel, MIME assembler, and whole-message writer are internal
 > groundwork, not new
 > public helper APIs. There is still no `compose()`, `revise()`, `Message` construction,
-> public `serialize()`, whole-message assembly, envelope derivation, transport, or placeholder for
+> public `serialize()`, envelope derivation, transport, or placeholder for
 > any of them.
 
 The dependency root of the Mailphase product topology (Product Doctrine §4.1, §4.2). Every other
@@ -139,6 +139,39 @@ public `BoundaryCollisionError` (`MP_BOUNDARY_COLLISION`). The decision is recor
 [implementation decision 0007](../../docs/implementation-decisions/0007-boundary-collision-policy.md).
 The MIME functions themselves remain internal and cannot be imported through the package exports
 map; there is still no public `serialize()` or `SerializedMessage` runtime.
+
+## Internal whole-message serialization and projection kernel now implemented
+
+The internal 4C layer accepts an explicit already-normalized model containing its Date,
+Message-ID, timezone policy, mailboxes, headers and completed MIME result. It never reads a clock,
+mints an identity, chooses a compose-time default, or re-derives MIME. It now provides:
+
+- the exact §9.5 top-level order for Date, address, identity/threading, Subject, MIME, List,
+  Auto-Submitted, priority and insertion-ordered custom fields;
+- safe mailbox-list rendering with quoted ASCII phrases, RFC 2047 Unicode display names, A-label
+  domains and message-wide `smtpUtf8` detection;
+- deterministic UTC and numeric-offset Date formatting without locale APIs;
+- transmitted projection that cannot emit `Bcc`, including the Bcc-only and explicit
+  `undisclosed-recipients:;` forms, plus the corpus-authored archival Bcc placement after `Cc`;
+- exact integration of the 4B MIME root, canonical unique requirement aggregation, exact in-memory
+  byte size, and cloned byte ownership; and
+- complete byte-for-byte comparison against every eligible committed whole-message golden while
+  continuing to report public `serialize` as `notEvaluated`.
+
+Input validation still is not trusted as the emission boundary: every whole-message field is
+rendered through the common 4A writer, and tests deliberately bypass earlier validators with
+hostile metadata.
+
+Three narrowly isolated modes remain blocked rather than guessed. `timezone: "local"` cannot meet
+the cross-platform determinism claim without more context
+([decision 0008](../../docs/implementation-decisions/0008-local-timezone-determinism-blocker.md));
+`list.post: false` has no frozen bytes
+([decision 0009](../../docs/implementation-decisions/0009-list-post-false-authority-gap.md)); and
+the branded `MessageId` member of `HeaderValue` is erased at runtime, so future public input
+normalization needs a reified representation
+([decision 0010](../../docs/implementation-decisions/0010-custom-header-message-id-reification-gap.md)).
+The explicit normalized 4C kernel supports tagged Message-ID custom values without making that
+upstream choice.
 
 ## Implementation blocker: Message-ID lifecycle
 

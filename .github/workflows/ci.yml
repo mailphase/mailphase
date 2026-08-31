@@ -101,7 +101,12 @@ jobs:
         # notEvaluated, and calendar placement remains blocked by CONTRADICTION-005.
         run: pnpm run test:mime-kernel
 
-      - name: Message-safety, serializer/MIME kernels, primitive conformance and authority tests
+      - name: Whole-message headers, projections, requirements and complete-golden vectors
+        # Uses explicit normalized identity/time inputs. The public compose/Message/serialize path
+        # remains notEvaluated, while every eligible in-memory kernel result is compared in full.
+        run: pnpm run test:whole-message-kernel
+
+      - name: Message-safety, serializer/MIME/whole-message kernels, conformance and authority tests
         run: pnpm test
 
       - name: Package packing and content verification

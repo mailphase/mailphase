@@ -13,10 +13,10 @@ and `mailphase/.github` (organization profile).
 
 ---
 
-## Contracts and the serializer/MIME safety foundation exist
+## Contracts and the serializer/MIME/whole-message safety foundation exist
 
-Milestones 3A–4B establish the narrow public address/identity runtime and the internal,
-context-independent message-safety, serializer, and MIME-assembly kernels in `@mailphase/message`: address
+Milestones 3A–4C establish the narrow public address/identity runtime and the internal,
+context-independent message-safety, serializer, MIME-assembly, and whole-message kernels in `@mailphase/message`: address
 constructors and readers,
 dependency-free internationalized-domain normalization, SMTPUTF8 requirement metadata, Content-ID
 helpers, quoted-local policy support, custom-header and structured `List-*` validation, body and
@@ -24,8 +24,10 @@ content-source structural validation, calendar normalization, deterministic warn
 final-authority header bytes, RFC 2047, legal folding, CRLF normalization, quoted-printable,
 Base64, transfer selection, canonical MIME-tree derivation, multipart assembly, deterministic
 boundary allocation and collision refusal, immutable `MimeNode` reporting, Content-ID part
-serialization, and stable programmer-error codes. There is still no `compose()`, `revise()`,
-`Message` construction, public `serialize()`, `SerializedMessage`, whole-message header assembly,
+serialization, canonical top-level header ordering, mailbox/identity/List/priority/custom-header
+emission, whole-message MIME integration, transmitted and archival Bcc projections, exact sizing,
+capability aggregation, and stable programmer-error codes. There is still no `compose()`, `revise()`,
+`Message` construction, public `serialize()`, `SerializedMessage`,
 calendar final-tree placement, filename profiles, source I/O, media-type inference, envelope
 derivation, SMTP client, DKIM signer, transport, facade, or CLI.
 
@@ -51,6 +53,11 @@ Default calendar attach-copy placement is blocked by
 [implementation decision 0006](docs/implementation-decisions/0006-calendar-attach-copy-blocker.md),
 while the corpus-permitted decision to refuse boundary collisions is recorded in
 [implementation decision 0007](docs/implementation-decisions/0007-boundary-collision-policy.md).
+Local-timezone determinism, the absent `list.post: false` wire representation, and runtime
+reification of custom-header Message-ID values are isolated in
+[implementation decisions 0008](docs/implementation-decisions/0008-local-timezone-determinism-blocker.md),
+[0009](docs/implementation-decisions/0009-list-post-false-authority-gap.md), and
+[0010](docs/implementation-decisions/0010-custom-header-message-id-reification-gap.md).
 The dependency-free IDNA behavior is recorded in
 [implementation decision 0003](docs/implementation-decisions/0003-idna2008-web-platform-profile.md).
 None of those gaps is filled with host state, current registry data, or a local lifecycle invention.
@@ -114,7 +121,7 @@ Research prose is imported verbatim and is never rewritten as part of implementa
 
 | Package | Depends on | Role |
 |---|---|---|
-| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity primitives, and internal validation/serializer/MIME kernels. Compose, whole-message serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
+| `@mailphase/message` | **nothing** | The dependency root: 43 shared contracts, address/identity primitives, and internal validation/serializer/MIME/whole-message kernels. Compose, public serialization and envelope runtime remain pending. Zero runtime dependencies, permanently. |
 | `@mailphase/smtp` | `@mailphase/message` | SMTP submission with a total typed outcome. |
 | `@mailphase/dkim` | `@mailphase/message` | The signer, over already-serialized bytes. |
 | `@mailphase/testing` | `@mailphase/message` | Memory and scripted transports, in-process fake SMTP server, deterministic context. |
@@ -159,7 +166,7 @@ pnpm run verify
 | Resolution | `pnpm run resolution:verify` | Real external ESM and CommonJS consumers resolve and exercise equivalent runtime behavior; types resolve under both. |
 | Corpus validation | `pnpm run conformance:validate` | All 70 cases validate structurally; counts, ids, references and golden bytes are intact; every manifest hash matches the repository. |
 | Generated no-diff | `pnpm run conformance:check-generated` | Regenerating the manifest from unchanged authority produces no diff. |
-| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, header-emission, RFC 2047, folding, EOL, QP, Base64, transfer-selection, MIME derivation, multipart layout, boundaries, determinism, primitive conformance, falsification, schema, manifest and workspace tests. |
+| Tests | `pnpm test` | Address, IDNA, Content-ID, message-safety, header-emission, RFC 2047, folding, EOL, QP, Base64, transfer-selection, MIME derivation, multipart layout, boundaries, whole-message ordering/projections/size, determinism, primitive and complete-golden kernel conformance, falsification, schema, manifest and workspace tests. |
 | Pack verification | `pnpm run pack:verify` | `@mailphase/conformance` ships the corpus and nothing else; no package would publish research, tooling, workspace internals or credentials. |
 
 Individual commands:
