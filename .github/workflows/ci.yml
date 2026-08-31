@@ -116,6 +116,11 @@ jobs:
         # a Transport, or mapping capability findings into SendResult runtime values.
         run: pnpm run test:prepared-submission-kernel
 
+      - name: Total send results, queue-safe records, helpers and capability refusal
+        # Exercises every result variant and the shared pre-I/O refusal mapping. SMTP/provider
+        # classifiers and testing transports remain deliberately absent.
+        run: pnpm run test:result-kernel
+
       - name: Message-safety, serialization/envelope/submission kernels, conformance and authority tests
         run: pnpm test
 

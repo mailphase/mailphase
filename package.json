@@ -31,6 +31,7 @@
     "test:whole-message-kernel": "node --test packages/message/test/runtime/whole-message.test.mjs tools/conformance/typescript/test/whole-message-kernel.test.mjs",
     "test:envelope-kernel": "node --test packages/message/test/runtime/envelope.test.mjs tools/conformance/typescript/test/envelope-kernel.test.mjs",
     "test:prepared-submission-kernel": "node --test packages/message/test/runtime/prepared-submission.test.mjs tools/conformance/typescript/test/prepared-submission-kernel.test.mjs",
+    "test:result-kernel": "node --test packages/message/test/runtime/result-kernel.test.mjs tools/conformance/typescript/test/result-kernel.test.mjs",
     "test": "node --test packages/message/test/runtime/*.test.mjs tools/conformance/test/*.test.mjs tools/conformance/typescript/test/*.test.mjs tools/workspace/test/*.test.mjs",
     "verify": "pnpm run workspace:policy && pnpm run runtime:portability && pnpm run typecheck && pnpm run build && pnpm run build:verify-determinism && pnpm run signatures:verify && pnpm run resolution:verify && pnpm run conformance:validate && pnpm run conformance:check-generated && pnpm run test && pnpm run pack:verify"
   },

@@ -1,9 +1,9 @@
 # @mailphase/message
 
-> **Status: frozen contracts plus the Milestones 3A–5B message, envelope, and submission safety foundation.**
+> **Status: frozen contracts plus the Milestones 3A–5C message, envelope, submission, and result safety foundation.**
 > The narrow public address/Content-ID and explicit-envelope APIs, with their programmer-error
 > hierarchy, are real runtime behavior. The context-independent message validator, serializer,
-> MIME, whole-message, envelope-derivation, PreparedSubmission, and capability-gate kernels are internal groundwork, not new public
+> MIME, whole-message, envelope-derivation, PreparedSubmission, capability-gate, and SendResult kernels are internal groundwork, not new public
 > helper APIs. There is still no `compose()`, `revise()`, `Message` construction, public
 > `serialize()`, public `deriveEnvelope(Message)`, public `prepared()`, transport, or placeholder for
 > any of them.
@@ -30,6 +30,9 @@ contentId(token)
 contentId.random()
 cidUrl(id)
 envelope({ reversePath, forwardPaths, dsn? })
+assertAccepted(result)
+describeResult(result)
+isRetryable(result)
 ```
 
 Mailphase intentionally accepts a **narrower language than RFC 5322**. An addr-spec uses a dot-atom
@@ -125,8 +128,8 @@ Bcc requirements survive their earlier layers; and an idempotency key adds the s
 
 One exhaustive internal evaluator maps every `Capability` to the exact `TransportCapabilities`
 field, separates missing hard requirements from unsupported soft idempotency, and has no access to
-submission bytes. It returns the data a future transport needs for `capabilityUnsatisfied`, but does
-not construct a `SendResult`, perform I/O, or silently discard an idempotency key.
+submission bytes. The result kernel maps a hard refusal to the frozen `NotSent` /
+`capabilityUnsatisfied` shape without performing I/O or silently discarding an idempotency key.
 
 An explicitly supplied `StructuredProjection` is deeply cloned and protected from mutation. When it
 is absent, it stays absent: the kernel never parses MIME to fabricate provider fields. Public
@@ -135,6 +138,52 @@ implemented.
 
 > A transport receives prepared bytes and an envelope. It never receives a Message and never gets
 > permission to serialize one.
+
+## Total SendResult runtime and public helpers now implemented
+
+One internal constructor now creates every frozen result variant from explicit outcome facts:
+
+- `Accepted` requires every envelope recipient to be accepted, includes `acceptedAt`, and says
+  **accepted for delivery**—never delivered;
+- `PartiallyAccepted` derives its accepted, rejected and deferred projections in envelope order,
+  and its retry subset contains deferred recipients only;
+- `NotSent` guarantees zero downstream copies while preserving any RCPT-stage facts already
+  learned, including positive replies before an all-or-nothing abort; and
+- `CompletionUnknown` is a first-class value with `retryMayDuplicate`, explicit at-risk recipients,
+  byte/timing facts, concrete mitigations, and the frozen §17.4 explanation.
+
+Every result is deeply immutable and contains exactly one `RecipientOutcome` for each envelope
+forward path. The generic kernel does not inspect protocol text, retry, read a clock, or perform I/O.
+The future SMTP/provider classifier remains responsible for turning protocol facts into these
+explicit constructor inputs.
+
+`toJSON()` is synchronous and returns a fresh queue-safe `SendRecord`: it omits arbitrary causes and
+provider bodies, contains no message body or credential fields, and replaces every recipient
+reference with `sha256(lowercased addr-spec)[0:16]` using a portable synchronous SHA-256
+implementation. Plaintext recipient opt-in remains blocked because the frozen parameterless API
+has no owner for `logRecipients`; see
+[implementation decision 0014](../../docs/implementation-decisions/0014-send-record-recipient-logging-gap.md).
+
+The public helpers preserve the value-first model:
+
+```ts
+isRetryable(result) // true only for retry.action === "retry"
+assertAccepted(result) // narrows, or throws SendFailedError (MP_SEND_FAILED)
+describeResult(result) // deterministic and never claims delivery
+```
+
+In particular, `isRetryable(completionUnknown) === false`: automatically retrying
+`retryMayDuplicate` would erase the distinction the result model exists to preserve.
+`assertAccepted()` is the only opt-in exception path; transport outcomes themselves still resolve
+as values. The error code decision is recorded in
+[implementation decision 0015](../../docs/implementation-decisions/0015-send-failed-error-code.md).
+
+The doctrine currently conflicts on whether future SMTP `CompletionUnknown` results preserve known
+RCPT-stage `accepted` statuses or rewrite them to `unknown`. The generic kernel preserves whichever
+status the caller explicitly supplies and chooses neither SMTP mapping; see
+[implementation decision 0013](../../docs/implementation-decisions/0013-completion-unknown-recipient-status-blocker.md).
+No SMTP/provider classifier, automatic retry, observer runtime, transcript runtime, or testing
+transport is implemented.
 
 ## Internal serializer safety and encoding kernel now implemented
 
@@ -367,10 +416,11 @@ on every run by `tools/workspace/check-package-resolution.mjs`.
 
 ## What is exported
 
-Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus eighteen authorized runtime
-exports: seven address/Content-ID/envelope functions and eleven error classes. Internal parsers,
+Exactly the 43 shared type names frozen in Product Doctrine §24.1 plus 22 authorized runtime
+exports: ten address/Content-ID/envelope/result functions and twelve error classes. Internal parsers,
 serializer encoders, MIME/whole-message/envelope derivation, preparation, capability evaluation,
-provenance, header writing, IDNA, Punycode, normalizers, warning analysis and SMTPUTF8 metadata are
+result construction, recipient hashing, provenance, header writing, IDNA, Punycode, normalizers,
+warning analysis and SMTPUTF8 metadata are
 not re-exported, and the `exports` map allows no package deep import. A compiler-backed gate fails
 if a name goes missing or an extra one appears.
 
