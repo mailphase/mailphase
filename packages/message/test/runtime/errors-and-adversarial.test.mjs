@@ -40,6 +40,7 @@ test("error names, codes and prototype chains survive both builds", () => {
       [runtime.InvalidListUnsubscribeError, "MP_INVALID_LIST_UNSUBSCRIBE", []],
       [runtime.UnfoldableHeaderError, "MP_UNFOLDABLE_HEADER", ["Subject", 999]],
       [runtime.BoundaryCollisionError, "MP_BOUNDARY_COLLISION", ["--mp-b0"]],
+      [runtime.NoRecipientsError, "MP_NO_RECIPIENTS", []],
     ]) {
       const error = new Constructor(...args);
       assert.equal(error.name, Constructor.name);
@@ -57,9 +58,10 @@ test("ESM and CommonJS expose the same authorized runtime surface and behavior",
     "BoundaryCollisionError",
     "EmptyMessageError", "HeaderInjectionError", "InvalidAddressError",
     "InvalidListUnsubscribeError", "MailphaseError", "MessageError",
+    "NoRecipientsError",
     "OrphanedInlineError", "ReservedHeaderError",
     "UnfoldableHeaderError",
-    "cidUrl", "contentId", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
+    "cidUrl", "contentId", "envelope", "envelopeMailbox", "mailbox", "parseMailbox", "parseMailboxList",
   ];
   assert.deepEqual(Object.keys(esm).sort(), expected);
   assert.deepEqual(Object.keys(cjs).filter((name) => name !== "__esModule").sort(), expected);

@@ -54,6 +54,7 @@ import type {
   TransportCapabilities,
   Warning,
 } from "../../src/index.js";
+import { envelope as constructEnvelope, NoRecipientsError } from "../../src/index.js";
 
 // ── 1. Every frozen §24.1 shared type name is importable ──────────────────────────────────────
 //
@@ -324,6 +325,12 @@ type _SubmissionStructured = Expect<
 // DSN parameters are request-side only.
 export const dsn: Dsn = { notify: ["failure", "delay"], returnFull: true };
 export const neverNotify: Dsn = { notify: "never" };
+export const explicitEnvelope: Envelope = constructEnvelope({
+  reversePath: null,
+  forwardPaths: ["recipient@example.com"],
+  dsn: neverNotify,
+});
+export const noRecipientsCode: string = new NoRecipientsError().code;
 
 // An envelope override is written with plain strings, because it is input.
 export const override: EnvelopeOverride = { from: "bounces+u812@mail.acme.com" };
